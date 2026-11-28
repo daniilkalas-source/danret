@@ -744,11 +744,11 @@ addEventListener('load',function(){setTimeout(chk,150)});setTimeout(function(){r
 const FIREBASE_CONFIG={apiKey:"AIzaSyAjUd7LSuY1FNfl4iJ_8JXpXrfH_4_aGzc",authDomain:"danret-50fe2.firebaseapp.com",projectId:"danret-50fe2",storageBucket:"danret-50fe2.firebasestorage.app",messagingSenderId:"440628050408",appId:"1:440628050408:web:39f85d92e934a4c4748c5d"};
 </script>
 <script>
-const $=s=>document.querySelector(s),A=$('#app'),BASE=location.origin+location.pathname,SHARE='https://dan.me/',DEFCH='danretofficial';
+const $=s=>document.querySelector(s),A=$('#app'),BASE=location.origin+location.pathname,SHARE=(/\.github\.io$/i.test(location.hostname)?location.origin+'/'+(location.pathname.split('/')[1]||'')+'/':/(^|\.)(web\.app|firebaseapp\.com)$/i.test(location.hostname)?location.origin+'/':'https://danret.me/'),DEFCH='danretofficial';
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LKR=/(?:https?:\/\/|\bdan\.me\/)[^\s<>"']+/gi;
+const LKR=/(?:https?:\/\/|\b(?:danret|dan)\.me\/|\b[a-z0-9-]+\.web\.app\/|\b[a-z0-9-]+\.github\.io\/[a-z0-9_-]+\/)[^\s<>"']+/gi;
 function LK(t){t=String(t??'');let o='',i=0,m;LKR.lastIndex=0;while((m=LKR.exec(t))){let u=m[0],tr='';const z=u.match(/[.,;:!?)\]»”]+$/);if(z){tr=z[0];u=u.slice(0,-tr.length)}o+=E(t.slice(i,m.index))+`<a class="lk" href="${E(/^https?:/i.test(u)?u:'https://'+u)}" data-lk="${E(u)}" target="_blank" rel="noopener noreferrer">${E(u)}</a>`+E(tr);i=m.index+m[0].length}return o+E(t.slice(i))}
-function chKey(u){u=String(u);let m=u.match(/^(?:https?:\/\/)?dan\.me\/([^\s?#\/]+)/i);if(m){try{return decodeURIComponent(m[1])}catch(e){return m[1]}}
+function chKey(u){u=String(u);let m=u.match(/^(?:https?:\/\/)?[a-z0-9-]+\.github\.io\/[a-z0-9_-]+\/([A-Za-z0-9_-]{4,24})\/?$/i);if(m)return m[1];m=u.match(/^(?:https?:\/\/)?(?:www\.)?(?:(?:danret|dan)\.me|[a-z0-9-]+\.web\.app|[a-z0-9-]+\.firebaseapp\.com)\/([^\s?#\/]+)/i);if(m){try{return decodeURIComponent(m[1])}catch(e){return m[1]}}
  m=u.match(/^https?:\/\/daniilkalas-source\.github\.io\/danret\/?[^#\s]*#c-(\S+)/i);if(m)return m[1];
  try{if(u.startsWith(BASE)){m=u.match(/#c-(\S+)/);if(m)return m[1]}}catch(e){}
  return null}
@@ -830,7 +830,7 @@ function init(){
  A.innerHTML='<div class="empty">Загрузка…</div>';
  if(!window.firebase||String(FIREBASE_CONFIG.apiKey).startsWith('ВСТАВЬ')){A.innerHTML=window.firebase?'<div class="empty">Сервер ещё не настроен (нет Firebase-конфига).</div>':'<div class="empty">Не загрузились скрипты Firebase (сеть блокирует сайты Google или окно не поддерживается). Откройте ссылку в Safari/Chrome или смените сеть.<br><br><button class="btn" onclick="location.reload()">Повторить</button></div>';return}
  var __sl='';__sl=__SLOT;window.FBAPP=firebase.initializeApp(FIREBASE_CONFIG,__sl||undefined);fbAuth=firebase.auth(FBAPP);db=firebase.firestore(FBAPP);{const _so=fbAuth.signOut.bind(fbAuth);fbAuth.signOut=function(){try{const a=JSON.parse(localStorage.dn_accs||'{}'),c=__SLOT;delete a[c];localStorage.dn_accs=JSON.stringify(a);const k=Object.keys(a);localStorage.dn_slot=k.length?k[0]:'';if(__IN){try{if(k.length)parent.__swap(k[0],{drop:__SLOT});else parent.location.reload()}catch(e){}}}catch(e){}return _so()}}db.settings({ignoreUndefinedProperties:true,experimentalAutoDetectLongPolling:true});
- fbAuth.onAuthStateChanged(u=>{if(!u){if(started)return location.reload();return authForm()}if(started)return;started=true;uid=u.uid;start()});
+ fbAuth.onAuthStateChanged(u=>{if(!u){if(started)return location.reload();return SLUG?chPreview(SLUG):authForm()}if(started)return;started=true;uid=u.uid;try{const pv=document.getElementById('cpv');if(pv)pv.remove();if(SLUG){history.replaceState(null,'',location.origin+BASEP+'#c-'+encodeURIComponent(SLUG))}}catch(e){}start()});
 }
 const er0=e=>console.error(e);
 function updBadge(){try{let n=0;(chats||[]).forEach(c=>{if(c.members&&c.members.includes(uid)&&!((me&&me.muted)||[]).includes(c.id)&&!hideDm(c))n+=unr(c)});ibRows().forEach(r=>{if(!r.mu)n+=r.n});if(navigator.setAppBadge){n>0?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
@@ -915,6 +915,60 @@ async function sendCode(em){const c=String(100000+(crypto.getRandomValues(new Ui
  const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EJS.svc,template_id:EJS.tpl,user_id:EJS.key,template_params:{email:em,to_email:em,passcode:c,code:c,time:new Date(Date.now()+900000).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),app:'Danret'}})});
  if(!r.ok)throw new Error('send');return c}
 let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0,emOk:false};
+/* ===== ПРЕВЬЮ КАНАЛА: открытие danret.me/ссылка без входа ===== */
+const LINK_HOSTS=['danret.me','www.danret.me','danret-50fe2.web.app','danret-50fe2.firebaseapp.com','localhost','127.0.0.1'];
+const GHP=/\.github\.io$/i.test(location.hostname),BASEP=GHP?'/'+(location.pathname.split('/')[1]||'')+'/':'/';
+const SLUG=(()=>{try{const h=location.hostname.toLowerCase();let s=new URLSearchParams(location.search).get('ch')||'';if(!s&&(LINK_HOSTS.includes(h)||GHP)){let p=decodeURIComponent(location.pathname);if(GHP)p=p.split('/').filter(Boolean).slice(1).join('/');p=p.replace(/^\/+|\/+$/g,'');if(/^[A-Za-z0-9_-]{4,24}$/.test(p)&&!/^(index|manifest|firebase-messaging-sw)$/i.test(p))s=p}return /^[A-Za-z0-9_-]{4,24}$/.test(s)?s:''}catch(e){return ''}})();
+const plSub=n=>{n=Math.abs(n)%100;const k=n%10;return (n>10&&n<20)?'подписчиков':k===1?'подписчик':(k>=2&&k<=4)?'подписчика':'подписчиков'};
+function chPrevCss(){if(document.getElementById('cpv-css'))return;const st=document.createElement('style');st.id='cpv-css';st.textContent=`
+.cpv{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#0a0a12;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:auto;-webkit-font-smoothing:antialiased}
+.cpv *{box-sizing:border-box}
+.cpv .bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 38% at 30% 0%,rgba(91,76,200,.55),rgba(10,10,18,0) 70%),#0a0a12;pointer-events:none}
+.cpv .hd{position:relative;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:#06060b;border-bottom:1px solid rgba(255,255,255,.08)}
+.cpv .hd .t{flex:1;min-width:0}
+.cpv .hd .n{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpv .hd .s{font-size:14px;color:rgba(255,255,255,.55);margin-top:2px}
+.cpv .av{flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#7c5cff,#4f36d8);object-fit:cover;overflow:hidden}
+.cpv .hd .av{width:48px;height:48px;font-size:20px}
+.cpv .bt{border:0;cursor:pointer;color:#fff;font-weight:700;font-family:inherit;background:linear-gradient(135deg,#7c5cff,#5a3fe0);box-shadow:0 6px 20px rgba(100,70,240,.35);-webkit-tap-highlight-color:transparent}
+.cpv .bt:active{transform:scale(.98);opacity:.9}
+.cpv .hd .bt{padding:11px 22px;border-radius:12px;font-size:16px}
+.cpv .mn{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.cpv .cd{width:100%;max-width:420px;background:#101016;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:34px 22px 22px;text-align:center}
+.cpv .cd .av{width:120px;height:120px;font-size:48px;margin:0 auto 18px}
+.cpv .cd h1{margin:0;font-size:26px;line-height:1.2;word-break:break-word}
+.cpv .cd .u{margin-top:10px;color:rgba(255,255,255,.5);font-size:17px}
+.cpv .cd .c{margin-top:16px;color:#9a86ff;font-weight:700;font-size:17px}
+.cpv .cd .d{margin-top:12px;color:rgba(255,255,255,.7);font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.cpv .cd .bt{display:block;width:100%;margin-top:22px;padding:16px 8px;border-radius:14px;font-size:16px;white-space:nowrap}
+.cpv .cd .h{margin-top:14px;color:rgba(255,255,255,.45);font-size:14px;letter-spacing:.2px}
+.cpv .sk{opacity:.5}
+`;document.head.appendChild(st)}
+async function chPreview(slug){
+ chPrevCss();let ov=document.getElementById('cpv');if(ov)ov.remove();
+ ov=document.createElement('div');ov.id='cpv';ov.className='cpv';document.body.appendChild(ov);
+ const paint=(c,loading)=>{
+  const title=c?c.title:(loading?'…':'Канал не найден'),uname=c?(c.pub?c.link:''):(loading?'':slug.toLowerCase());
+  const cnt=c&&Array.isArray(c.members)?c.members.length:null;
+  const cntT=cnt!==null?cnt+' '+plSub(cnt):'';
+  const letter=E((title||'?')[0].toUpperCase());
+  const avH=(c&&c.ph)?`<img class="av" src="${E(c.ph)}" alt="">`:`<div class="av">${letter}</div>`;
+  ov.innerHTML=`<div class="bg"></div>
+  <div class="hd">${avH}<div class="t"><div class="n">${E(title)}</div>${cntT?`<div class="s">${E(cntT)}</div>`:''}</div><button class="bt" id="cpv_in">Войти</button></div>
+  <div class="mn"><div class="cd ${loading?'sk':''}">${avH}<h1>${E(title)}</h1>${uname?`<div class="u">@${E(uname)}</div>`:''}${cntT?`<div class="c">${E(cntT)}</div>`:''}${c&&c.desc?`<div class="d">${E(c.desc)}</div>`:''}${!c&&!loading?'<div class="d">Возможно, ссылка неверная или канал был удалён.</div>':''}<button class="bt" id="cpv_go">Зарегистрироваться или войти</button><div class="h">чтобы писать и подписаться</div></div></div>`;
+  const go=m=>()=>{authMode=m;ov.remove();authForm()};
+  ov.querySelector('#cpv_in').onclick=go('login');ov.querySelector('#cpv_go').onclick=go('reg');
+  try{document.title=c?c.title+' — Danret':'Danret'}catch(e){}
+ };
+ paint(null,true);
+ let c=null;const keys=[slug];if(slug.toLowerCase()!==slug)keys.push(slug.toLowerCase());
+ for(const k of keys){if(c)break;
+  const tries=[()=>db.collection('chats').where('link','==',k).limit(1).get(),()=>db.collection('chats').where('link','==',k).where('pub','==',true).limit(1).get(),()=>db.collection('chats').doc(k).get()];
+  for(const t of tries){try{const r=await t();const d=r.docs?(r.empty?null:r.docs[0]):(r.exists?r:null);if(d&&d.data().type==='channel'){c={id:d.id,...d.data()};break}}catch(e){}}
+ }
+ paint(c,false);
+}
+
 function authForm(){const reg=authMode==='reg';
  const fld=(ic,inner,extra)=>`<div class="afl">${'<span class="afi">'+ic+'</span>'}${inner}${extra||''}</div>`;
  const uIn=`<input id="u" placeholder="@username" maxlength="24" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">`;
@@ -1037,11 +1091,11 @@ function mkGroup(p){if(!dnLim('chat'))return;const sel=new Set(),o=[...known()];
  s.querySelector('#ok').onclick=async()=>{const t=s.querySelector('#gt').value.trim();if(!t)return;const id=rid(10);await cs(id).set({type:'group',title:t,desc:'',members:[uid,...sel],owner:uid,created:Date.now(),lastTs:Date.now(),last:''});s.remove();p.remove();openChat(id)}}
 function mkChannel(p){if(!dnLim('chat'))return;let pub=1;
  let phc='';const s=sheet(hd('Новый канал')+`<div id="cpw" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px"><button id="cpb" type="button" style="width:88px;height:88px;border-radius:50%;border:2px dashed var(--ac,#7c5cff);background:var(--sf);color:var(--ac,#7c5cff);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0"><svg class="i" viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/></svg></button><span class="sub" id="cpt">Загрузить фото канала</span></div><input id="gt" placeholder="Название канала" maxlength="60"><textarea id="gd" rows="2" placeholder="Описание"></textarea><div class="seg"><button data-v="1" class="on"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg> Публичный</button><button data-v="0"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> Приватный</button></div>
- <div id="pl"><div class="sub">Придумайте ссылку — по ней канал найдут все:</div><input id="gl" placeholder="например: news-danil" maxlength="24"></div><div id="pv" class="sub" style="display:none">Ссылка-приглашение сгенерируется автоматически. Войти можно только по ней.</div><div id="er" class="sub" style="color:#f66"></div><button class="btn" id="ok" style="width:100%;margin-top:10px">Создать</button>`);
+ <div id="pl"><div class="sub">Придумайте ссылку — по ней канал найдут все:</div><div style="display:flex;align-items:center;border:1px solid var(--ln);border-radius:12px;overflow:hidden"><span style="padding:0 0 0 12px;opacity:.6;white-space:nowrap">${SHARE.replace(/^https?:\/\//,'')}</span><input id="gl" placeholder="ваша-ссылка" maxlength="24" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_-]/g,'');var p=document.getElementById('glp');if(p)p.textContent='danret.me/'+(this.value.toLowerCase()||'ваша-ссылка')" style="border:0!important;flex:1;min-width:0;background:transparent"></div><div class="sub" id="glp" style="margin-top:4px">danret.me/ваша-ссылка</div></div><div id="pv" class="sub" style="display:none">Ссылка-приглашение сгенерируется автоматически. Войти можно только по ней.</div><div id="er" class="sub" style="color:#f66"></div><button class="btn" id="ok" style="width:100%;margin-top:10px">Создать</button>`);
  s.querySelector('#cpb').onclick=()=>pickImg(async id=>{phc=id;s.querySelector('#cpb').innerHTML='<img src="'+id+'" style="width:100%;height:100%;object-fit:cover">';s.querySelector('#cpt').textContent='Изменить фото'});
  s.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{pub=+b.dataset.v;s.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#pl').style.display=pub?'':'none';s.querySelector('#pv').style.display=pub?'none':''});
  s.querySelector('#ok').onclick=async()=>{const t=s.querySelector('#gt').value.trim(),er=s.querySelector('#er');if(!t)return er.textContent='Введите название';let l;
-  if(pub){l=s.querySelector('#gl').value.trim().toLowerCase();if(!/^[a-z0-9-]{4,24}$/.test(l))return er.textContent='Ссылка: 4–24 символа, a–z, 0–9, дефис';if(chats.some(c=>c.link===l))return er.textContent='Ссылка занята'}else l=rid(14);
+  if(pub){l=s.querySelector('#gl').value.trim().toLowerCase();if(!/^[a-z0-9_-]{4,24}$/.test(l))return er.textContent='Ссылка: 4–24 символа, a–z, 0–9, _ и дефис';if(chats.some(c=>c.link===l))return er.textContent='Ссылка занята';try{const q=await db.collection('chats').where('link','==',l).limit(1).get();if(!q.empty)return er.textContent='Ссылка занята'}catch(e){}}else l=rid(14);
   const id=pub?rid(10):l;await cs(id).set({type:'channel',title:t,desc:s.querySelector('#gd').value.trim(),pub:!!pub,link:l,members:[uid],owner:uid,created:Date.now(),lastTs:Date.now(),last:'',...(phc?{ph:phc}:{})});s.remove();p.remove();openChat(id)}}
 
 
@@ -1373,9 +1427,9 @@ function infoPage(){
   if(own)$('#ap').onclick=$('#cph').onclick=()=>pickImg(async id=>{await cs(c.id).update({ph:id});infoPage()});
   $('#rm').onclick=()=>{sub='mem';infoPage()};$('#ra').onclick=()=>{sub='adm';infoPage()};if($('#rp'))$('#rp').onclick=()=>{sub='prm';infoPage()};
   if(ch&&own){
-   $('#rt').onclick=()=>{const w=sheet(hd('Тип канала')+`<div class="seg"><button data-v="1" class="${st.pub?'on':''}">Публичный</button><button data-v="0" class="${st.pub?'':'on'}">Приватный</button></div><div id="pl" style="display:${st.pub?'':'none'};margin-top:8px"><input id="il" value="${E(st.link)}" placeholder="адрес-канала" maxlength="24" style="border:1px solid var(--ln)!important;border-radius:10px"></div><div class="sub" id="pv" style="display:${st.pub?'none':''};margin-top:8px">Ссылка-приглашение сгенерирована автоматически.</div><div style="text-align:right;margin-top:12px"><button class="sb" id="ok">Готово</button></div>`);
+   $('#rt').onclick=()=>{const w=sheet(hd('Тип канала')+`<div class="seg"><button data-v="1" class="${st.pub?'on':''}">Публичный</button><button data-v="0" class="${st.pub?'':'on'}">Приватный</button></div><div id="pl" style="display:${st.pub?'':'none'};margin-top:8px"><div class="sub" style="margin-bottom:4px">Ссылка: danret.me/<b>${E(st.link||'ваша-ссылка')}</b></div><input id="il" value="${E(st.link)}" placeholder="адрес-канала" maxlength="24" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_-]/g,'')" style="border:1px solid var(--ln)!important;border-radius:10px"></div><div class="sub" id="pv" style="display:${st.pub?'none':''};margin-top:8px">Ссылка-приглашение сгенерирована автоматически.</div><div style="text-align:right;margin-top:12px"><button class="sb" id="ok">Готово</button></div>`);
     w.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.pub=+b.dataset.v;w.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));w.querySelector('#pl').style.display=st.pub?'':'none';w.querySelector('#pv').style.display=st.pub?'none':''});
-    w.querySelector('#ok').onclick=()=>{if(st.pub){const l=w.querySelector('#il').value.trim().toLowerCase();if(!/^[a-z0-9-]{4,24}$/.test(l))return toast('Ссылка: 4–24 символа, a–z, 0–9, дефис');if(chats.some(x=>x.link===l&&x.id!==c.id))return toast('Ссылка занята');st.link=l}$('#v_rt').textContent=tpT();w.remove()}};
+    w.querySelector('#ok').onclick=()=>{if(st.pub){const l=w.querySelector('#il').value.trim().toLowerCase();if(!/^[a-z0-9_-]{4,24}$/.test(l))return toast('Ссылка: 4–24 символа, a–z, 0–9, _ и дефис');if(chats.some(x=>x.link===l&&x.id!==c.id))return toast('Ссылка занята');st.link=l}$('#v_rt').textContent=tpT();w.remove()}};
    $('#rr').onclick=()=>{const w=sheet(hd('Реакции')+`<div class="sub">Выберите реакции, которые подписчики смогут ставить на посты. Подписчик может поставить на пост одну реакцию, а с Premium — до трёх.</div><div class="rg">${ALLR.map(e=>`<button data-e="${e}" class="${st.rx.includes(e)?'on':''}">${e}</button>`).join('')}</div><div style="display:flex;align-items:center;justify-content:space-between"><span class="sub" id="rc">Выбрано: ${st.rx.length}</span><button class="sb" id="ok">Готово</button></div>`);
     w.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=b.dataset.e;st.rx=st.rx.includes(e)?st.rx.filter(x=>x!==e):[...st.rx,e];b.classList.toggle('on');w.querySelector('#rc').textContent='Выбрано: '+st.rx.length});
     w.querySelector('#ok').onclick=()=>{$('#v_rr').textContent=rxT();w.remove()}};
@@ -1383,7 +1437,7 @@ function infoPage(){
     w.querySelector('#sw').onclick=e=>{st.dmc=!st.dmc;e.currentTarget.classList.toggle('on',st.dmc)};
     w.querySelector('#ok').onclick=()=>{$('#v_rd2').textContent=st.dmc?'Вкл.':'Выкл.';w.remove()}}}
   if(own)$('#sv').onclick=async()=>{const p={title:$('#it').value.trim()||c.title,desc:$('#id').value.trim()};
-   if(ch){if(st.pub){const l=(st.link||'').toLowerCase();if(!/^[a-z0-9-]{4,24}$/.test(l))return $('#er').textContent='Задайте ссылку канала в «Тип канала»';p.pub=true;p.link=l}else{p.pub=false;if(c.pub)p.link=c.id}p.rx=st.rx;p.dmc=st.dmc}
+   if(ch){if(st.pub){const l=(st.link||'').toLowerCase();if(!/^[a-z0-9_-]{4,24}$/.test(l))return $('#er').textContent='Задайте ссылку канала в «Тип канала»';p.pub=true;p.link=l}else{p.pub=false;if(c.pub)p.link=c.id}p.rx=st.rx;p.dmc=st.dmc}
    await cs(c.id).update(p);sub=null;infoPage()};
   $('#dl').onclick=()=>own?ask('Удалить '+(ch?'канал':'группу')+' для всех? Это нельзя отменить.',()=>delChat(c),'Удалить'):ask('Покинуть?',()=>leave(c),'Покинуть');
   return}
