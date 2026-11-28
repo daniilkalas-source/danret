@@ -760,7 +760,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 const COL=['#e17076','#7bc862','#e5ca77','#65aadd','#a695e7','#ee7aae','#6ec9cb','#faa774'];
 const col=s=>COL[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
 const isOn=id=>{try{if(!id)return false;if(id===uid)return !!me;const u=users[id];if(!u||!u.ls||gone(id)||(u.blk||[]).includes(uid))return false;const v=u.seenVis||'all';if(v==='none'||(v==='contacts'&&!(u.ct||[]).includes(uid)))return false;return Date.now()-u.ls<180000}catch(e){return false}},onlSig=()=>{try{return Object.keys(users).filter(isOn).join()}catch(e){return ''}};
-const av=(n,id,sz)=>{const dc=chats.find(c=>c.id===id&&c.type==='dm');if(dc)id=dc.members.find(x=>x!==uid)||id;const o=users[id]||chats.find(c=>c.id===id)||{};let ph=o.ph;if(ph&&users[id]&&id!==uid){const v=o.phVis||'all';if(v==='none'||(v==='contacts'&&!(o.ct||[]).includes(uid)))ph=''}const cph=id!==uid&&me&&me.cn&&me.cn[id]&&me.cn[id].ph;if(cph)ph=cph;const z=sz?`width:${sz}px;height:${sz}px;font-size:${sz*.4}px`:'';const on=(sz===undefined||sz>=34)&&!!users[id]&&isOn(id),h=ph?`<img class="av" src="${ph}" style="${z}">`:`<div class="av" style="background:${col(id)};${z}">${E((n||'?')[0].toUpperCase())}</div>`;return on?`<span class="avo">${h}</span>`:h};
+const av=(n,id,sz)=>{const dc=chats.find(c=>c.id===id&&c.type==='dm');if(dc)id=dc.members.find(x=>x!==uid)||id;const o=users[id]||chats.find(c=>c.id===id)||{};let ph=o.ph;if(ph&&users[id]&&id!==uid){const v=o.phVis||'all';if(v==='none'||(v==='contacts'&&!(o.ct||[]).includes(uid)))ph=''}const cph=id!==uid&&me&&me.cn&&me.cn[id]&&me.cn[id].ph;if(cph)ph=cph;const z=sz?`width:${sz}px;height:${sz}px;font-size:${sz*.4}px`:'';const on=(sz===undefined||sz>=34)&&!!users[id]&&isOn(id),h=ph?`<img class="av" decoding="async" src="${ph}" style="${z}">`:`<div class="av" style="background:${col(id)};${z}">${E((n||'?')[0].toUpperCase())}</div>`;return on?`<span class="avo">${h}</span>`:h};
 function pickFile(acc,cb,cap){const i=document.createElement('input');i.type='file';i.accept=acc;if(cap)i.capture=cap;i.style.display='none';document.body.appendChild(i);i.onchange=async()=>{const f=i.files[0];i.remove();if(f)try{await cb(f)}catch(e){toast('Ошибка: '+(e.message||e.code||e))}};i.click()}
 const shrink=(f,m)=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{if(!b)return rej(new Error('image'));if(b.size>650000&&m>300)return res(shrink(f,Math.round(m*.7)));res(b)},'image/jpeg',.72)};im.onerror=()=>rej(new Error('Не удалось прочитать фото'));im.src=URL.createObjectURL(f)});
 async function upv(b,onp){
@@ -846,7 +846,7 @@ function start(){
  db.collection('calls').where('to','==',uid).onSnapshot(q=>{c2=q.docs.map(d=>d.data());setCl()},er0);
  const t=setTimeout(()=>{if(!me)A.innerHTML='<div class="empty">Не удалось загрузить. Обновите страницу.</div>'},10000);
  db.collection('users').onSnapshot(s=>{clearTimeout(t);uLd=true;const nu={};s.docs.forEach(d=>nu[d.id]=d.data());users=nu;me=users[uid]||null;try{botSync()}catch(e){}theme();autoJoin();if(me&&!phL){phL=1;loadPh()}stf();const sg2=JSON.stringify(Object.entries(nu).map(([i,u])=>{const r={...u};delete r.ls;return[i,r]}))+onlSig();if(me&&sg2===usg){upSub();return}usg=sg2;render()},er0);
- const setChats=()=>{const m=new Map();[...cm,...cp,...cp2].forEach(c=>m.set(c.id,c));chats=[...m.values()];try{botSync()}catch(e){}autoJoin();chkNotif();stf();fav();hash();ibSync();try{if(cur&&!inf&&!document.hidden)rdU(cur)}catch(e){}render();updBadge();updWatch()};
+ const setChats=(()=>{let t=0;return()=>{if(t)return;t=setTimeout(()=>{t=0;setChatsNow()},40)}})(),setChatsNow=()=>{const m=new Map();[...cm,...cp,...cp2].forEach(c=>m.set(c.id,c));chats=[...m.values()];try{botSync()}catch(e){}autoJoin();chkNotif();stf();fav();hash();ibSync();try{if(cur&&!inf&&!document.hidden)rdU(cur)}catch(e){}render();updBadge();updWatch()};
  db.collection('chats').where('members','array-contains',uid).onSnapshot(s=>{cm=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)cmReady=true;setChats()},er0);
  db.collection('chats').where('pub','==',true).onSnapshot(s=>{cp=s.docs.map(d=>({id:d.id,...d.data()}));setChats()},er0);
  db.collection('chats').where('link','==',DEFCH).onSnapshot(s=>{cp2=s.docs.map(d=>({id:d.id,...d.data()}));setChats()},er0);
@@ -918,7 +918,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.10.1';
+const APP_NAME='0.10.2';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6001,4 +6001,22 @@ blockquote.fq{display:block;margin:3px 0;padding:3px 10px;border-left:3px solid 
  },{capture:true,passive:false});
 })();
 </script>
+<style id="smooth-css">
+/* ПЛАВНОСТЬ: быстрый отклик на нажатие, мягкие переходы, GPU-слои */
+html{-webkit-tap-highlight-color:transparent}
+a,button,.row,.ib,.btn,.sw,.seg button,[data-f],[data-u],[data-j],[data-c]{touch-action:manipulation}
+.dp{will-change:transform;backface-visibility:hidden;transition:transform .3s cubic-bezier(.22,.8,.2,1)}
+.dr{transition:background .3s ease}
+.sheet>div{will-change:transform,opacity}
+.sheet.pg>div{animation:dnSlideIn .28s cubic-bezier(.22,.8,.2,1)!important}
+@keyframes dnSlideIn{from{transform:translate3d(30%,0,0);opacity:.25}to{transform:none;opacity:1}}
+.row.k,.main .row,.pg .row{transition:background-color .12s ease}
+.row.k:active,.main .row:active,.pg .row:active{background-color:rgba(255,255,255,.07)}
+html[data-theme=light] .row.k:active,html[data-theme=light] .main .row:active,html[data-theme=light] .pg .row:active{background-color:rgba(0,0,0,.06)}
+.ib,.btn,.seg button,.sw{transition:transform .12s ease,opacity .12s ease}
+.ib:active,.btn:active,.seg button:active{transform:scale(.93);opacity:.8}
+/* на Android убираем лишние тени — они тормозят перерисовку */
+html.apf .row,html.apf .grp,html.apf .top,html.apf .tabs,html.apf .sheet>div,html.apf .ib{box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){.sheet.pg>div{animation:none!important}}
+</style>
 </body></html>
