@@ -744,7 +744,7 @@ addEventListener('load',function(){setTimeout(chk,150)});setTimeout(function(){r
 const FIREBASE_CONFIG={apiKey:"AIzaSyAjUd7LSuY1FNfl4iJ_8JXpXrfH_4_aGzc",authDomain:"danret-50fe2.firebaseapp.com",projectId:"danret-50fe2",storageBucket:"danret-50fe2.firebasestorage.app",messagingSenderId:"440628050408",appId:"1:440628050408:web:39f85d92e934a4c4748c5d"};
 </script>
 <script>
-const $=s=>document.querySelector(s),A=$('#app'),BASE=location.origin+location.pathname,SHARE=(/\.github\.io$/i.test(location.hostname)?location.origin+'/'+(location.pathname.split('/')[1]||'')+'/':/(^|\.)(web\.app|firebaseapp\.com)$/i.test(location.hostname)?location.origin+'/':'https://danret.me/'),DEFCH='danretofficial';
+const $=s=>document.querySelector(s),A=$('#app'),BASE=location.origin+location.pathname,SITE='https://daniilkalas-source.github.io/danret/',SHARE=(/\.github\.io$/i.test(location.hostname)?location.origin+'/'+(location.pathname.split('/')[1]||'')+'/':/(^|\.)(web\.app|firebaseapp\.com)$/i.test(location.hostname)?location.origin+'/':SITE),DEFCH='danretofficial';
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LKR=/(?:https?:\/\/|\b(?:danret|dan)\.me\/|\b[a-z0-9-]+\.web\.app\/|\b[a-z0-9-]+\.github\.io\/[a-z0-9_-]+\/)[^\s<>"']+/gi;
 function LK(t){t=String(t??'');let o='',i=0,m;LKR.lastIndex=0;while((m=LKR.exec(t))){let u=m[0],tr='';const z=u.match(/[.,;:!?)\]»”]+$/);if(z){tr=z[0];u=u.slice(0,-tr.length)}o+=E(t.slice(i,m.index))+`<a class="lk" href="${E(/^https?:/i.test(u)?u:'https://'+u)}" data-lk="${E(u)}" target="_blank" rel="noopener noreferrer">${E(u)}</a>`+E(tr);i=m.index+m[0].length}return o+E(t.slice(i))}
@@ -915,6 +915,48 @@ async function sendCode(em){const c=String(100000+(crypto.getRandomValues(new Ui
  const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EJS.svc,template_id:EJS.tpl,user_id:EJS.key,template_params:{email:em,to_email:em,passcode:c,code:c,time:new Date(Date.now()+900000).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),app:'Danret'}})});
  if(!r.ok)throw new Error('send');return c}
 let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0,emOk:false};
+/* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
+/* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
+   3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
+const APP_NAME='0.10.1';
+const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
+(function(){
+ const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
+ if(!isApp&&!test)return;
+ const css=()=>{if(document.getElementById('upd-css'))return;const s=document.createElement('style');s.id='upd-css';s.textContent=`
+.updb{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:99998;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border-radius:20px;border:1px solid #4a3fb0;background:linear-gradient(135deg,#3a2a7a,#1d1640);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:updin .35s ease}
+@keyframes updin{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
+.updb .tx{flex:1;min-width:0}.updb .h{font-weight:700;font-size:17px}.updb .s{font-size:14px;color:rgba(255,255,255,.62);margin-top:3px;line-height:1.3}
+.updb button.go{margin-top:12px;border:0;border-radius:999px;padding:11px 20px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7c5cff,#5a3fe0);font-family:inherit;-webkit-tap-highlight-color:transparent}
+.updb button.go:active{opacity:.85}.updb .x{align-self:flex-start;border:0;background:none;color:rgba(255,255,255,.7);font-size:26px;line-height:1;padding:0 2px;cursor:pointer}`;document.head.appendChild(s)};
+ const show=v=>{
+  if(document.getElementById('updb'))return;css();
+  const url=new URL(v.apk||'danret.apk',SITE).href,b=document.createElement('div');b.id='updb';b.className='updb';
+  b.innerHTML=`<div class="tx"><div class="h">Доступна версия ${E(v.name)}</div><div class="s" id="updS">${E(v.notes||'Скачайте обновление, оно установится поверх текущей версии')}</div><button class="go" id="updGo">Установить обновление</button></div><button class="x" id="updX" aria-label="Закрыть">×</button>`;
+  document.body.appendChild(b);
+  b.querySelector('#updX').onclick=()=>{try{localStorage.dn_upd_skip=String(v.name)}catch(e){}b.remove()};
+  b.querySelector('#updGo').onclick=()=>{
+   b.querySelector('#updGo').textContent='Скачиваю…';
+   b.querySelector('#updS').textContent='Файл появится в «Загрузках». Откройте его и нажмите «Установить».';
+   try{location.href=url}catch(e){window.open(url,'_blank')}
+   setTimeout(()=>{const g=b.querySelector('#updGo');if(g)g.textContent='Скачать ещё раз'},6000);
+  };
+ };
+ const check=async()=>{
+  try{
+   if(test){return show({name:'9.9.9'})}
+   const r=await fetch(SITE+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+   const v=await r.json();if(!v||!verGt(v.name,APP_NAME))return;
+   let sk='';try{sk=localStorage.dn_upd_skip||''}catch(e){}
+   if(sk===String(v.name))return;
+   show(v);
+  }catch(e){}
+ };
+ let last=0;const run=()=>{if(Date.now()-last<20*60*1000)return;last=Date.now();check()};
+ setTimeout(run,2500);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(run,800)});
+})();
+
 /* ===== ПРЕВЬЮ КАНАЛА: открытие danret.me/ссылка без входа ===== */
 const LINK_HOSTS=['danret.me','www.danret.me','danret-50fe2.web.app','danret-50fe2.firebaseapp.com','localhost','127.0.0.1'];
 const GHP=/\.github\.io$/i.test(location.hostname),BASEP=GHP?'/'+(location.pathname.split('/')[1]||'')+'/':'/';
@@ -1091,7 +1133,7 @@ function mkGroup(p){if(!dnLim('chat'))return;const sel=new Set(),o=[...known()];
  s.querySelector('#ok').onclick=async()=>{const t=s.querySelector('#gt').value.trim();if(!t)return;const id=rid(10);await cs(id).set({type:'group',title:t,desc:'',members:[uid,...sel],owner:uid,created:Date.now(),lastTs:Date.now(),last:''});s.remove();p.remove();openChat(id)}}
 function mkChannel(p){if(!dnLim('chat'))return;let pub=1;
  let phc='';const s=sheet(hd('Новый канал')+`<div id="cpw" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px"><button id="cpb" type="button" style="width:88px;height:88px;border-radius:50%;border:2px dashed var(--ac,#7c5cff);background:var(--sf);color:var(--ac,#7c5cff);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0"><svg class="i" viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/></svg></button><span class="sub" id="cpt">Загрузить фото канала</span></div><input id="gt" placeholder="Название канала" maxlength="60"><textarea id="gd" rows="2" placeholder="Описание"></textarea><div class="seg"><button data-v="1" class="on"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg> Публичный</button><button data-v="0"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> Приватный</button></div>
- <div id="pl"><div class="sub">Придумайте ссылку — по ней канал найдут все:</div><div style="display:flex;align-items:center;border:1px solid var(--ln);border-radius:12px;overflow:hidden"><span style="padding:0 0 0 12px;opacity:.6;white-space:nowrap">${SHARE.replace(/^https?:\/\//,'')}</span><input id="gl" placeholder="ваша-ссылка" maxlength="24" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_-]/g,'');var p=document.getElementById('glp');if(p)p.textContent='danret.me/'+(this.value.toLowerCase()||'ваша-ссылка')" style="border:0!important;flex:1;min-width:0;background:transparent"></div><div class="sub" id="glp" style="margin-top:4px">danret.me/ваша-ссылка</div></div><div id="pv" class="sub" style="display:none">Ссылка-приглашение сгенерируется автоматически. Войти можно только по ней.</div><div id="er" class="sub" style="color:#f66"></div><button class="btn" id="ok" style="width:100%;margin-top:10px">Создать</button>`);
+ <div id="pl"><div class="sub">Придумайте ссылку — по ней канал найдут все:</div><div style="display:flex;align-items:center;border:1px solid var(--ln);border-radius:12px;overflow:hidden"><input id="gl" placeholder="ваша-ссылка" maxlength="24" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_-]/g,'');var p=document.getElementById('glp');if(p)p.textContent='${SHARE}'+(this.value.toLowerCase()||'ваша-ссылка')" style="border:0!important;flex:1;min-width:0;background:transparent"></div><div class="sub" id="glp" style="margin-top:4px;word-break:break-all">${SHARE}ваша-ссылка</div></div><div id="pv" class="sub" style="display:none">Ссылка-приглашение сгенерируется автоматически. Войти можно только по ней.</div><div id="er" class="sub" style="color:#f66"></div><button class="btn" id="ok" style="width:100%;margin-top:10px">Создать</button>`);
  s.querySelector('#cpb').onclick=()=>pickImg(async id=>{phc=id;s.querySelector('#cpb').innerHTML='<img src="'+id+'" style="width:100%;height:100%;object-fit:cover">';s.querySelector('#cpt').textContent='Изменить фото'});
  s.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{pub=+b.dataset.v;s.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#pl').style.display=pub?'':'none';s.querySelector('#pv').style.display=pub?'none':''});
  s.querySelector('#ok').onclick=async()=>{const t=s.querySelector('#gt').value.trim(),er=s.querySelector('#er');if(!t)return er.textContent='Введите название';let l;
@@ -1427,7 +1469,7 @@ function infoPage(){
   if(own)$('#ap').onclick=$('#cph').onclick=()=>pickImg(async id=>{await cs(c.id).update({ph:id});infoPage()});
   $('#rm').onclick=()=>{sub='mem';infoPage()};$('#ra').onclick=()=>{sub='adm';infoPage()};if($('#rp'))$('#rp').onclick=()=>{sub='prm';infoPage()};
   if(ch&&own){
-   $('#rt').onclick=()=>{const w=sheet(hd('Тип канала')+`<div class="seg"><button data-v="1" class="${st.pub?'on':''}">Публичный</button><button data-v="0" class="${st.pub?'':'on'}">Приватный</button></div><div id="pl" style="display:${st.pub?'':'none'};margin-top:8px"><div class="sub" style="margin-bottom:4px">Ссылка: danret.me/<b>${E(st.link||'ваша-ссылка')}</b></div><input id="il" value="${E(st.link)}" placeholder="адрес-канала" maxlength="24" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_-]/g,'')" style="border:1px solid var(--ln)!important;border-radius:10px"></div><div class="sub" id="pv" style="display:${st.pub?'none':''};margin-top:8px">Ссылка-приглашение сгенерирована автоматически.</div><div style="text-align:right;margin-top:12px"><button class="sb" id="ok">Готово</button></div>`);
+   $('#rt').onclick=()=>{const w=sheet(hd('Тип канала')+`<div class="seg"><button data-v="1" class="${st.pub?'on':''}">Публичный</button><button data-v="0" class="${st.pub?'':'on'}">Приватный</button></div><div id="pl" style="display:${st.pub?'':'none'};margin-top:8px"><div class="sub" style="margin-bottom:4px">Ссылка: ${SHARE}<b>${E(st.link||'ваша-ссылка')}</b></div><input id="il" value="${E(st.link)}" placeholder="адрес-канала" maxlength="24" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_-]/g,'')" style="border:1px solid var(--ln)!important;border-radius:10px"></div><div class="sub" id="pv" style="display:${st.pub?'none':''};margin-top:8px">Ссылка-приглашение сгенерирована автоматически.</div><div style="text-align:right;margin-top:12px"><button class="sb" id="ok">Готово</button></div>`);
     w.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.pub=+b.dataset.v;w.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));w.querySelector('#pl').style.display=st.pub?'':'none';w.querySelector('#pv').style.display=st.pub?'none':''});
     w.querySelector('#ok').onclick=()=>{if(st.pub){const l=w.querySelector('#il').value.trim().toLowerCase();if(!/^[a-z0-9_-]{4,24}$/.test(l))return toast('Ссылка: 4–24 символа, a–z, 0–9, _ и дефис');if(chats.some(x=>x.link===l&&x.id!==c.id))return toast('Ссылка занята');st.link=l}$('#v_rt').textContent=tpT();w.remove()}};
    $('#rr').onclick=()=>{const w=sheet(hd('Реакции')+`<div class="sub">Выберите реакции, которые подписчики смогут ставить на посты. Подписчик может поставить на пост одну реакцию, а с Premium — до трёх.</div><div class="rg">${ALLR.map(e=>`<button data-e="${e}" class="${st.rx.includes(e)?'on':''}">${e}</button>`).join('')}</div><div style="display:flex;align-items:center;justify-content:space-between"><span class="sub" id="rc">Выбрано: ${st.rx.length}</span><button class="sb" id="ok">Готово</button></div>`);
