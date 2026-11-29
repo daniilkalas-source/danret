@@ -839,7 +839,7 @@ document.addEventListener('visibilitychange',()=>{updBadge();if(!document.hidden
 function start(){
  A.innerHTML='<div class="empty">Загрузка…</div>';
  room={emit:(e,d)=>{const o=JSON.parse(JSON.stringify(d));o.ts=Date.now();o.n=Date.now()*1000+(sgn++%1000);return db.collection('sigs').add(o).catch(er0)}};
- db.collection('sigs').where('to','==',uid).onSnapshot(q=>{const ch=q.docChanges().filter(c=>c.type==='added').map(c=>c.doc).sort((a,b)=>(a.data().n||0)-(b.data().n||0));ch.forEach(d=>{const x=d.data();d.ref.delete().catch(()=>{});if(Date.now()-x.ts<60000)onSig(x).catch(()=>{})})},er0);
+ db.collection('sigs').where('to','==',uid).onSnapshot(q=>{const ch=q.docChanges().filter(c=>c.type==='added').map(c=>c.doc).sort((a,b)=>(a.data().n||0)-(b.data().n||0));ch.forEach(d=>{const x=d.data();d.ref.delete().catch(()=>{});const W=window.__sigSeen||(window.__sigSeen=new Set());if(W.has(d.id))return;W.add(d.id);if(W.size>300)W.delete(W.values().next().value);if(Date.now()-x.ts<60000)onSig(x).catch(()=>{})})},er0);
  db.collection('stories').onSnapshot(q=>{const all=q.docs.map(d=>({id:d.id,...d.data()}));stPin=all.filter(x=>x.pin);stRaw=all.filter(x=>{if(x.ts<Date.now()-(x.dur||24)*36e5){if((x.uid===uid||(x.uid==='danret'&&isAdmin9()))&&!x.pin)db.collection('stories').doc(x.id).delete().catch(()=>{});return false}return true});stf();if(mpD)mpD();if(tab==='chats'&&!cur&&!inf&&me&&!ar)main()},er0);
  const setCl=()=>{cl=[...c1,...c2];if(tab==='calls'&&!cur&&!inf&&me)main()};
  db.collection('calls').where('from','==',uid).onSnapshot(q=>{c1=q.docs.map(d=>d.data());setCl()},er0);
@@ -918,7 +918,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.10.5';
+const APP_NAME='0.10.6';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -1178,12 +1178,13 @@ async function startCall(kind,peer){if(!room)return toast('Звонки недо
 let TYS=0;const TY={};
 function tyUpd(){const c=cur&&chats.find(x=>x.id===cur);if(!c||c.type!=='dm'||dmCh)return;const on=Date.now()-(TY[cur]||0)<4000,s=$('#sbt'),ms=$('.msgs');if(!s||!ms)return;let b=$('#tyb');if(on){if(!s.dataset.o)s.dataset.o=s.textContent;s.textContent='печатает…';if(!b){b=document.createElement('div');b.id='tyb';b.className='tyb';b.innerHTML='<i></i><i></i><i></i>';ms.appendChild(b);ms.scrollTop=ms.scrollHeight}}else{if(s.dataset.o){s.textContent=s.dataset.o;delete s.dataset.o}if(b)b.remove()}}
 async function onSig(d){if(d.t==='typ'){TY[d.chat]=Date.now();tyUpd();setTimeout(tyUpd,4200);return}
- if(d.t==='ring'){if(call){room.emit('sig',{t:'busy',id:d.id,to:d.from,from:uid});return}call={id:d.id,peer:d.from,kind:d.kind,role:'b',ice:[]};showCall('Входящий '+(d.kind==='video'?'видеозвонок':'аудиозвонок'),1);call.tmo=setTimeout(()=>{sig('decline');endCall()},45000);return}
+ if(d.t==='ring'){if(call&&call.id===d.id)return;if(call){room.emit('sig',{t:'busy',id:d.id,to:d.from,from:uid});return}call={id:d.id,peer:d.from,kind:d.kind,role:'b',ice:[]};showCall('Входящий '+(d.kind==='video'?'видеозвонок':'аудиозвонок'),1);call.tmo=setTimeout(()=>{sig('decline');endCall()},45000);return}
  if(!call||d.id!==call.id)return;
  if(d.t==='accept'&&call.role==='a'){mkpc();const o=await call.pc.createOffer();await call.pc.setLocalDescription(o);sig('offer',{s:o})}
  else if(d.t==='offer'&&call.role==='b'){mkpc();await call.pc.setRemoteDescription(d.s);for(const x of call.ice)await call.pc.addIceCandidate(x).catch(()=>{});call.ice=[];const a=await call.pc.createAnswer();await call.pc.setLocalDescription(a);sig('answer',{s:a})}
  else if(d.t==='answer'&&call.pc){await call.pc.setRemoteDescription(d.s);for(const x of call.ice)await call.pc.addIceCandidate(x).catch(()=>{});call.ice=[]}
  else if(d.t==='ice'){call.pc&&call.pc.remoteDescription?call.pc.addIceCandidate(d.c).catch(()=>{}):call.ice.push(d.c)}
+ else if((d.t==='busy'||d.t==='decline')&&(call.t0||call.ok)){return}
  else if(['end','busy','decline'].includes(d.t)){toast({busy:'Абонент занят',decline:'Звонок отклонён',end:'Звонок завершён'}[d.t]);endCall()}}
 function callsList(){const L=cl.filter(x=>x.from===uid||x.to===uid).sort((a,b)=>b.ts-a.ts).slice(0,50);
  return L.length?L.map(x=>{const out=x.from===uid,o=out?x.to:x.from;return `<div class="row k" data-kp="${o}" data-kk="${x.kind}">${av(uname(o),o)}<div class="col"><div class="nm" style="${x.st==='missed'&&!out?'color:#e5484d':''}">${E(uname(o))}</div><div class="sub">${out?'↗':'↙'} ${x.kind==='video'?'Видео':'Аудио'} · ${x.st==='ok'?fmt(x.dur||0):'без ответа'} · ${new Date(x.ts).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div><span style="font-size:22px">${x.kind==='video'?'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z"/></svg>'}</span></div>`}).join(''):'<div class="empty">Звонков пока нет.<br>Откройте личный чат и нажмите <svg class="i" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z"/></svg> или <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg>.</div>'}
@@ -6025,4 +6026,12 @@ html[data-theme=light] .row.k:active,html[data-theme=light] .main .row:active,ht
 html.apf .row,html.apf .grp,html.apf .top,html.apf .tabs,html.apf .sheet>div,html.apf .ib{box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.sheet.pg>div{animation:none!important}}
 </style>
+<script id="dn-v0106">
+(function(){
+function closeN(){try{navigator.serviceWorker.getRegistration().then(function(r){r&&r.getNotifications({tag:'dn-call'}).then(function(l){l.forEach(function(x){x.close()})})}).catch(function(){})}catch(e){}}
+function chk(){try{if(typeof RA!=='undefined'&&RA){if(!call||call.t0||call.ok||call.pc||(call.role==='b'&&call.stream)){ringStop();closeN()}}}catch(e){}}
+setInterval(chk,300);
+document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#ac,#hg')){try{ringStop()}catch(x){}closeN()}},true);
+})();
+</script>
 </body></html>
