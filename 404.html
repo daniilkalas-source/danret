@@ -839,7 +839,7 @@ document.addEventListener('visibilitychange',()=>{updBadge();if(!document.hidden
 function start(){
  A.innerHTML='<div class="empty">Загрузка…</div>';
  room={emit:(e,d)=>{const o=JSON.parse(JSON.stringify(d));o.ts=Date.now();o.n=Date.now()*1000+(sgn++%1000);return db.collection('sigs').add(o).catch(er0)}};
- db.collection('sigs').where('to','==',uid).onSnapshot(q=>{const ch=q.docChanges().filter(c=>c.type==='added').map(c=>c.doc).sort((a,b)=>(a.data().n||0)-(b.data().n||0));ch.forEach(d=>{const x=d.data();d.ref.delete().catch(()=>{});const W=window.__sigSeen||(window.__sigSeen=new Set());if(W.has(d.id))return;W.add(d.id);if(W.size>300)W.delete(W.values().next().value);if(Date.now()-x.ts<60000)onSig(x).catch(()=>{})})},er0);
+ db.collection('sigs').where('to','==',uid).onSnapshot(q=>{const ch=q.docChanges().filter(c=>c.type==='added').map(c=>c.doc).sort((a,b)=>(a.data().n||0)-(b.data().n||0));ch.forEach(d=>{const x=d.data();d.ref.delete().catch(()=>{});const W=window.__sigSeen||(window.__sigSeen=new Set());if(W.has(d.id))return;W.add(d.id);if(W.size>300)W.delete(W.values().next().value);if(window.__sigLive||Date.now()-x.ts<60000){window.__sq=(window.__sq||Promise.resolve()).then(()=>Promise.race([onSig(x),new Promise(r=>setTimeout(r,8000))])).catch(()=>{})}});if(!q.metadata.fromCache)window.__sigLive=true},er0);
  db.collection('stories').onSnapshot(q=>{const all=q.docs.map(d=>({id:d.id,...d.data()}));stPin=all.filter(x=>x.pin);stRaw=all.filter(x=>{if(x.ts<Date.now()-(x.dur||24)*36e5){if((x.uid===uid||(x.uid==='danret'&&isAdmin9()))&&!x.pin)db.collection('stories').doc(x.id).delete().catch(()=>{});return false}return true});stf();if(mpD)mpD();if(tab==='chats'&&!cur&&!inf&&me&&!ar)main()},er0);
  const setCl=()=>{cl=[...c1,...c2];if(tab==='calls'&&!cur&&!inf&&me)main()};
  db.collection('calls').where('from','==',uid).onSnapshot(q=>{c1=q.docs.map(d=>d.data());setCl()},er0);
@@ -918,7 +918,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.10.6';
+const APP_NAME='0.10.7';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -1144,7 +1144,7 @@ function mkChannel(p){if(!dnLim('chat'))return;let pub=1;
 
 
 let room=null,call=null,cl=[];
-const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:2};
 const sig=(t,x={})=>room.emit('sig',{t,id:call.id,to:call.peer,from:uid,...x});
 function tickCall(){if(!call)return;clearInterval(call.ti);const f=()=>{if(!call||!$('#cs'))return;const q=Math.floor((Date.now()-call.t0)/1000);$('#cs').textContent=(call.kind==='video'?'Видеозвонок':'Аудиозвонок')+' · '+String(Math.floor(q/60)).padStart(2,'0')+':'+String(q%60).padStart(2,'0')};f();call.ti=setInterval(f,1000)}
 function showCall(st,inc){let d=$('#cu');if(!d){d=document.createElement('div');d.id='cu';document.body.appendChild(d)}
@@ -6030,7 +6030,11 @@ html.apf .row,html.apf .grp,html.apf .top,html.apf .tabs,html.apf .sheet>div,htm
 (function(){
 function closeN(){try{navigator.serviceWorker.getRegistration().then(function(r){r&&r.getNotifications({tag:'dn-call'}).then(function(l){l.forEach(function(x){x.close()})})}).catch(function(){})}catch(e){}}
 function chk(){try{if(typeof RA!=='undefined'&&RA){if(!call||call.t0||call.ok||call.pc||(call.role==='b'&&call.stream)){ringStop();closeN()}}}catch(e){}}
-setInterval(chk,300);
+function rvFix(){try{var v=document.getElementById('rv');if(!v)return;var ok=!!v.srcObject&&v.videoWidth>0&&!v.paused;v.classList.toggle('on',ok);if(v.srcObject&&v.paused)v.play().catch(function(){});var a=document.getElementById('ra');if(a&&a.srcObject&&a.paused)a.play().catch(function(){})}catch(e){}}
+setInterval(function(){chk();rvFix()},300);
+var _o2=window.onSig;
+if(typeof _o2==='function')window.onSig=function(d){try{if(d&&d.t==='accept'&&call&&call.id===d.id&&call.role==='a'){ringStop();var c=document.getElementById('cs');if(c)c.textContent='Соединение…'}}catch(e){}return _o2.apply(this,arguments)};
+var st=document.createElement('style');st.textContent='#cu #rv:not(.on){visibility:hidden!important}';document.head.appendChild(st);
 document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#ac,#hg')){try{ringStop()}catch(x){}closeN()}},true);
 })();
 </script>
