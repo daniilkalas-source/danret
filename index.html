@@ -918,7 +918,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.10.7';
+const APP_NAME='0.10.8';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6036,6 +6036,29 @@ var _o2=window.onSig;
 if(typeof _o2==='function')window.onSig=function(d){try{if(d&&d.t==='accept'&&call&&call.id===d.id&&call.role==='a'){ringStop();var c=document.getElementById('cs');if(c)c.textContent='Соединение…'}}catch(e){}return _o2.apply(this,arguments)};
 var st=document.createElement('style');st.textContent='#cu #rv:not(.on){visibility:hidden!important}';document.head.appendChild(st);
 document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#ac,#hg')){try{ringStop()}catch(x){}closeN()}},true);
+})();
+</script>
+<style id="dn-smooth">
+/* 0.10.8 — плавность: быстрые переходы (только transform/opacity), без лишней перерисовки */
+html body{background-attachment:scroll!important}
+html:not(#_) #app.dnr>.msgs{animation:dnSl2 .17s cubic-bezier(.2,.8,.25,1) both!important}
+html:not(#_) #app.dnr>.top,html:not(#_) #app.dnr>.send{animation:none!important}
+html:not(#_) #app.dnl>*{animation:dnFd2 .12s ease-out both!important}
+html:not(#_) .sheet{animation:dnFd2 .14s ease-out both!important}
+html:not(#_) .sheet>div{animation:dnUp2 .24s cubic-bezier(.2,.85,.25,1) both!important;will-change:transform}
+html:not(#_) .sheet.pg>div{animation:dnSl2 .2s cubic-bezier(.2,.8,.25,1) both!important}
+html:not(#_) .lpm,html:not(#_) .pcm,html:not(#_) .pop{animation:dnFd2 .12s ease-out both!important}
+html:not(#_) .toast{animation-duration:.2s!important}
+@keyframes dnSl2{from{opacity:0;transform:translate3d(16px,0,0)}to{opacity:1;transform:none}}
+@keyframes dnFd2{from{opacity:0}to{opacity:1}}
+@keyframes dnUp2{from{transform:translate3d(0,40px,0);opacity:.5}to{transform:none;opacity:1}}
+html,body,button,a,input,textarea,.row,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.msgs,.main,.clist{overscroll-behavior:contain}
+html.dnscr .msgs *,html.dnscr .clist *{animation-play-state:paused!important}
+</style>
+<script id="dn-smooth-js">
+(function(){var t=0,h=document.documentElement;
+document.addEventListener('scroll',function(){if(!t)h.classList.add('dnscr');clearTimeout(t);t=setTimeout(function(){t=0;h.classList.remove('dnscr')},160)},{capture:true,passive:true});
 })();
 </script>
 </body></html>
