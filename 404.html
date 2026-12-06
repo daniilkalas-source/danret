@@ -918,7 +918,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.10.9';
+const APP_NAME='0.11.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6065,4 +6065,95 @@ document.addEventListener('scroll',function(){if(!t)h.classList.add('dnscr');cle
 /* 0.10.9 — строки списка вне экрана не считаем */
 .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 64px}
 </style>
+<style id="dn-live">
+/* ===== 0.11.0 «ЖИВОЙ ИНТЕРФЕЙС»: свечение, волна списка, ряби, пульс отправки ===== */
+#lvA{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;transform:translate3d(var(--lx,0px),var(--ly,0px),0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#lvA i{position:absolute;border-radius:50%;opacity:.5;will-change:transform;transition:opacity .9s ease}
+#lvA i:nth-child(1){width:70vmax;height:70vmax;left:-28vmax;top:-26vmax;background:radial-gradient(circle,#7c5cff 0,rgba(124,92,255,0) 62%);animation:lvF1 24s ease-in-out infinite alternate}
+#lvA i:nth-child(2){width:66vmax;height:66vmax;right:-30vmax;bottom:-28vmax;background:radial-gradient(circle,#2f7bff 0,rgba(47,123,255,0) 62%);animation:lvF2 29s ease-in-out infinite alternate}
+#lvA i:nth-child(3){width:44vmax;height:44vmax;left:30%;top:38%;opacity:.28;background:radial-gradient(circle,#c04bff 0,rgba(192,75,255,0) 62%);animation:lvF3 35s ease-in-out infinite alternate}
+html.apf #lvA i:nth-child(3){display:none}
+@keyframes lvF1{to{transform:translate3d(16vmax,12vmax,0) scale(1.18)}}
+@keyframes lvF2{to{transform:translate3d(-18vmax,-12vmax,0) scale(1.12)}}
+@keyframes lvF3{to{transform:translate3d(-14vmax,14vmax,0) scale(1.3)}}
+#lvA.beat i{opacity:.82}#lvA.beat i:nth-child(3){opacity:.5}
+html[data-theme=light] #lvA i,html.lt #lvA i{opacity:.26}
+@media(prefers-color-scheme:light){html:not([data-theme=dark]) #lvA i{opacity:.26}}
+html.dnscr #lvA i,html.lvhid #lvA i{animation-play-state:paused}
+/* волна появления чатов */
+.lv-in{animation:lvRow .55s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes lvRow{from{opacity:0;transform:translate3d(0,16px,0) scale(.97)}to{opacity:1;transform:none}}
+.row .av{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+.row:active .av{transform:scale(.92)}
+/* непрочитанные дышат */
+.ubd:not(.mu){animation:lvBd 2.6s ease-in-out infinite}
+@keyframes lvBd{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(124,92,255,0)}50%{transform:scale(1.12);box-shadow:0 0 12px 1px rgba(124,92,255,.6)}}
+/* рябь от нажатия */
+.lvRw{position:fixed;overflow:hidden;pointer-events:none;z-index:7}
+.lvRw i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 70%);transform:scale(0);animation:lvRp .6s ease-out forwards}
+@keyframes lvRp{to{transform:scale(1);opacity:0}}
+/* кнопка отправки оживает, когда есть текст */
+html:not(#_) .send:has(textarea:not(:placeholder-shown)) #sd{animation:lvSd 1.6s ease-out infinite}
+@keyframes lvSd{0%{box-shadow:0 0 0 0 rgba(124,92,255,.6)}100%{box-shadow:0 0 0 15px rgba(124,92,255,0)}}
+#sd.lvFly svg{animation:lvFly .45s cubic-bezier(.3,.8,.3,1)}
+@keyframes lvFly{0%{transform:none;opacity:1}45%{transform:translate(14px,-14px) scale(.7);opacity:0}46%{transform:translate(-14px,14px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#lvA i,.lv-in,.ubd,.send #sd{animation:none!important}.lvRw{display:none}}
+</style>
+<script id="dn-live-js">
+(function(){
+var D=document,H=D.documentElement,B=D.body,RM=false;
+try{RM=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+/* 1) живое свечение за интерфейсом */
+var A=D.createElement('div');A.id='lvA';A.innerHTML='<i></i><i></i><i></i>';B.insertBefore(A,B.firstChild);
+var beat=function(){A.classList.add('beat');setTimeout(function(){A.classList.remove('beat')},850)};
+/* лёгкий параллакс от пальца */
+var px=0;
+D.addEventListener('touchmove',function(e){
+ if(px||RM)return;var t=e.touches&&e.touches[0];if(!t)return;
+ px=requestAnimationFrame(function(){px=0;
+  A.style.setProperty('--lx',((t.clientX/innerWidth-.5)*-26).toFixed(1)+'px');
+  A.style.setProperty('--ly',((t.clientY/innerHeight-.5)*-26).toFixed(1)+'px')})
+},{passive:true});
+D.addEventListener('visibilitychange',function(){H.classList.toggle('lvhid',D.hidden)});
+/* 2) волна появления чатов + пульс при новом сообщении */
+var seen=new Map(),lastList=0,prevN=0,q=0;
+function tick(){
+ q=0;var now=Date.now(),l=D.querySelector('.clist');
+ if(!l){if(seen.size&&now-lastList>700)seen.clear()}
+ else{
+  lastList=now;var i=0;
+  l.querySelectorAll(':scope>.row[data-c]').forEach(function(r){
+   var id=r.getAttribute('data-c'),s=seen.get(id);
+   if(!s){s={t:now,i:i<10?i:10};seen.set(id,s);i++}
+   var left=s.i*45+560-(now-s.t);
+   if(left>0&&!RM){r.style.animationDelay=(s.i*45-(now-s.t))+'ms';r.classList.add('lv-in')}
+  })
+ }
+ var ms=D.querySelector('.msgs:not(.cmm)');
+ if(!ms){prevN=0}
+ else{var n=ms.querySelectorAll('.b,.post').length;if(prevN&&n>prevN&&ms.querySelector('.nwm')&&!RM)beat();prevN=n}
+}
+new MutationObserver(function(){if(!q)q=requestAnimationFrame(tick)}).observe(B,{childList:true,subtree:true});
+tick();
+/* 3) рябь и лёгкая вибрация при нажатии */
+var SEL='.row[data-c],.row[data-u],.row[data-j],.row[data-m],.row.k,.grp .row,.btn,.pill,.acts button,.chip,.seg button,.tabs button,#sd';
+D.addEventListener('pointerdown',function(e){
+ var t=e.target&&e.target.closest&&e.target.closest(SEL);if(!t||t.disabled)return;
+ try{if(navigator.vibrate&&(t.id==='sd'||t.matches('.tabs button,.btn')))navigator.vibrate(6)}catch(er){}
+ if(RM)return;
+ var r=t.getBoundingClientRect();if(r.width<24||r.height<24||r.height>innerHeight*.6)return;
+ var w=D.createElement('div'),d=Math.max(r.width,r.height)*2.2,s=D.createElement('i');
+ w.className='lvRw';
+ w.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+getComputedStyle(t).borderRadius;
+ s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+ w.appendChild(s);B.appendChild(w);setTimeout(function(){w.remove()},650)
+},{passive:true});
+D.addEventListener('scroll',function(){var a=D.querySelectorAll('.lvRw');for(var i=0;i<a.length;i++)a[i].remove()},{capture:true,passive:true});
+/* 4) «самолётик» при отправке */
+D.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b||RM)return;
+ b.classList.remove('lvFly');void b.offsetWidth;b.classList.add('lvFly');setTimeout(function(){b.classList.remove('lvFly')},480)
+},true);
+})();
+</script>
 </body></html>

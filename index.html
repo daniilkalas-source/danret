@@ -144,7 +144,7 @@ input,textarea{width:100%;background:var(--sf);border:1px solid var(--ln);color:
 .pill{background:var(--sf);color:var(--tx);border:0;border-radius:20px;padding:10px 18px;font-size:16px;font-weight:700}
 .vm{display:flex;gap:10px;align-items:center;min-width:200px}.pl{width:40px;height:40px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:16px;flex:none}.bar{height:4px;background:var(--ln);border-radius:2px;margin:6px 0}.bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:2px}
 .vc{width:210px;height:210px;border-radius:50%;object-fit:cover;background:#000;display:block;transform:scaleX(1)}.b.cv{background:none;padding:0}.post .vc{margin:6px auto}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--sf);color:var(--tx);padding:12px 18px;border-radius:14px;z-index:99999;box-shadow:0 4px 20px #0006;max-width:90%;text-align:center}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--sf);color:var(--tx);padding:12px 18px;border-radius:14px;z-index:9;box-shadow:0 4px 20px #0006;max-width:90%;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.grid video{width:100%;aspect-ratio:1;object-fit:cover;background:#111}
 .ph{max-width:100%;border-radius:12px;display:block;max-height:340px;margin:2px 0}.grid img{width:100%;aspect-ratio:1;object-fit:cover}img.av{object-fit:cover}
 html.glass:root:root{--sf:rgba(255,255,255,.12);--ln:rgba(255,255,255,.2);--tx:#fff;--mu:#c3c9e0;--me:rgba(59,130,246,.5);--bg:transparent}
@@ -859,26 +859,14 @@ function dnPushNA(){if(/Android/i.test(navigator.userAgent||'')&&typeof ask==='f
 async function setupPush(quiet){try{if(!('serviceWorker' in navigator)||!window.Notification||!firebase.messaging)return quiet||dnPushNA();
  if(!VAPID_KEY)return quiet||toast('Вставьте VAPID-ключ в index.html (VAPID_KEY)');
  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return quiet||toast('Уведомления не разрешены в настройках');
- const ok=await syncPush(1);quiet||toast(ok?'Уведомления включены ✓':'Не удалось получить push-токен'+(window.__pushErr?' ('+window.__pushErr+')':'')+'. Закройте приложение полностью, откройте снова и повторите')}catch(e){quiet||toast('Ошибка push: '+(e.message||e.code||e))}}
+ const ok=await syncPush(1);quiet||toast(ok?'Уведомления включены ✓':'Не удалось получить push-токен, попробуйте ещё раз')}catch(e){quiet||toast('Ошибка push: '+(e.message||e.code||e))}}
 // Регистрирует push-токен заново при каждом входе/возврате в приложение (токен на iOS «протухает»)
-async function syncPush(force){if(pushBusy||!uid||!window.Notification||Notification.permission!=='granted'||!('serviceWorker' in navigator)||!firebase.messaging)return false;if(!force&&Date.now()-pushLast<20000)return true;pushBusy=1;window.__pushErr='';try{
- let reg=await navigator.serviceWorker.getRegistration('firebase-messaging-sw.js').catch(()=>null);if(!reg)reg=await navigator.serviceWorker.getRegistration().catch(()=>null);
- if(!reg)reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
- try{await navigator.serviceWorker.ready}catch(e){}
- try{if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});await reg.update().catch(()=>{})}catch(e){}
- const m=firebase.messaging();
- const get=async()=>{try{return await m.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg})}catch(e){window.__pushErr=(e&&(e.code||e.message))||'err';return ''}};
- let tk='';for(let i=0;i<2&&!tk;i++){tk=await get();if(!tk)await new Promise(r=>setTimeout(r,1000))}
- /* токен не выдаётся: чаще всего «протухла» старая подписка (другой ключ/другой аккаунт на этом устройстве) — сбрасываем и пробуем заново */
- if(!tk){try{await m.deleteToken()}catch(e){}
-  try{const sb=await reg.pushManager.getSubscription();if(sb)await sb.unsubscribe()}catch(e){}
-  try{localStorage.removeItem('dmTok')}catch(e){}
-  await new Promise(r=>setTimeout(r,600));
-  for(let i=0;i<3&&!tk;i++){tk=await get();if(!tk)await new Promise(r=>setTimeout(r,1200))}}
+async function syncPush(force){if(pushBusy||!uid||!window.Notification||Notification.permission!=='granted'||!('serviceWorker' in navigator)||!firebase.messaging)return false;if(!force&&Date.now()-pushLast<20000)return true;pushBusy=1;try{let reg=await navigator.serviceWorker.getRegistration('firebase-messaging-sw.js').catch(()=>null);if(!reg)reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');try{await navigator.serviceWorker.ready}catch(e){}
+ const m=firebase.messaging();let tk='';for(let i=0;i<3&&!tk;i++){try{tk=await m.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg})}catch(e){await new Promise(r=>setTimeout(r,1200))}}
  if(!tk)return false;let old='';try{old=localStorage.dmTok||''}catch(e){}
  await db.collection('tokens').doc(tk).set({uid,ts:Date.now(),ua:(navigator.userAgent||'').slice(0,120)},{merge:true});
  if(old&&old!==tk)db.collection('tokens').doc(old).delete().catch(()=>{});
- try{localStorage.dmTok=tk}catch(e){}pushLast=Date.now();return true}catch(e){window.__pushErr=(e&&(e.code||e.message))||'err';return false}finally{pushBusy=0}}
+ try{localStorage.dmTok=tk}catch(e){}pushLast=Date.now();return true}catch(e){return false}finally{pushBusy=0}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPush()});addEventListener('focus',()=>syncPush());addEventListener('pageshow',()=>syncPush());setInterval(()=>{if(!document.hidden)syncPush(1)},600000);
 const askPerm=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true,video:true});s.getTracks().forEach(t=>t.stop());toast('Доступ к микрофону и камере разрешён ✓')}catch(e){toast('Доступ запрещён. Разрешите микрофон и камеру для этого сайта в настройках браузера.')}};
 
@@ -930,7 +918,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.10.9';
+const APP_NAME='0.11.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -1552,11 +1540,7 @@ function pollH(m){const ks=Object.keys(m).filter(k=>k.startsWith('pv_')&&Array.i
  return `<div class="poll"><div class="pq">${E(m.q)}</div><div class="sub">${m.mu?'Несколько ответов':'Анонимный опрос'}</div>${(m.o||[]).map((t,i)=>{const p=tot?Math.round(cnt[i]/tot*100):0,on=mine.includes(i);return `<div class="po" data-pv="${m.id}" data-i="${i}"><div class="pb2" style="width:${show?p:0}%"></div><span>${on?'✓':'○'}</span><span class="pt">${E(t)}</span>${show?`<b>${p}%</b>`:''}</div>`}).join('')}<div class="sub">${tot?pl(tot,['голос','голоса','голосов']):'Пока нет голосов'}</div></div>`}
 async function vote(id,i){const m=msgs.find(x=>x.id===id);if(!m)return;let a=[...(m['pv_'+uid]||[])];if(m.mu)a=a.includes(i)?a.filter(x=>x!==i):[...a,i];else a=a.includes(i)?[]:[i];try{await mc(cur).doc(id).update({['pv_'+uid]:a})}catch(e){toast('Не удалось проголосовать')}}
 
-function attachBtn(b){let t=0,lg=0;const st=()=>{lg=0;clearTimeout(t);t=setTimeout(()=>{lg=1;attachSheet()},500)},en=()=>clearTimeout(t);
- b.addEventListener('touchstart',st,{passive:true});['touchend','touchmove','touchcancel'].forEach(n=>b.addEventListener(n,en,{passive:true}));
- b.oncontextmenu=e=>{e.preventDefault();if(!lg)attachSheet()};
- b.onclick=e=>{if(lg){lg=0;return}pickMany('image/*,video/*',fs=>mediaSheet(fs))}}
-function attachSheet(){if(document.querySelector('.tg'))return;
+function attachSheet(){
  const s=sheet(`<div class="tgh"><button class="tgx cx"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="tgt">Отправить</div><span style="width:42px"></span></div>
  <div class="tgtiles"><button class="tgtl" id="tg1">${ICO.gal}Фото и видео<span class="sub" style="font-weight:400">можно выбрать несколько</span></button><button class="tgtl" id="tg2">${ICO.cam}Снять</button></div>
  <div class="tgtabs"><button class="on" id="ta1">${ICO.gal}Галерея</button><button id="ta2">${ICO.file}Файл</button><button id="ta3">${ICO.geo}Геопозиция</button><button id="ta4">${ICO.poll}Опрос</button><button id="ta5">${ICO.ct}Контакт</button></div>`);
@@ -1774,7 +1758,7 @@ function chatView(){
  const selBar=selMode?`<div class="selbar"><button class="ib" id="selx"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${selMode.size} сообщ.</b><button class="ib" id="seldel" style="color:#ff6b6b"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button></div>`:'';
 
  const ch=c.type==='channel',ro=ch&&!isAd(c,uid,'post'),blk=c.type==='group'&&!pm(c,'msg')&&!isAd(c,uid),mdOk=!(c.type==='group'&&!pm(c,'media')&&!isAd(c,uid)),inM=c.members.includes(uid),mu0=(me.muted||[]).includes(c.id),roBar=()=>(c.dmc!==false?'<div class="send"><textarea id="gi" rows="1" placeholder="Сообщение каналу" autocomplete="off"></textarea><button class="btn" id="sd"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6.5z"/></svg></button></div>':'')+(!inM?'<div class="send"><button class="btn" id="sbs" style="flex:1">Подписаться</button></div>':'<div class="send"><button class="btn" id="mt2" style="flex:1;background:var(--sf);color:var(--ac)">'+(mu0?'Вкл. звук':'Убрать звук')+'</button></div>'),old=$('#gi')?$('#gi').value:'',t=fv?(c['in_'+dmCh]||'Канал'):ctitle(c);
- const rx=m=>`<div class="rs">${Object.entries(virtM(m,c)).sort((x,y)=>y[1].length-x[1].length).map(([e,a])=>`<button class="chip ${a.includes(uid)?'on':''}" data-r="${m.id}" data-e="${e}">${e} ${a.length}</button>`).join('')}${!ch||!(c.rx||EM).length?'':pk===m.id?(c.rx||EM).map(e=>`<button class="chip" data-r="${m.id}" data-e="${e}">${e}</button>`).join(''):`<button class="chip" data-p="${m.id}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 007 0M9 9.5v.1M15 9.5v.1"/></svg>＋</button>`}${ch?dl(m):''}</div>`;
+ const rx=m=>`<div class="rs">${Object.entries(virtM(m,c)).map(([e,a])=>`<button class="chip ${a.includes(uid)?'on':''}" data-r="${m.id}" data-e="${e}">${e} ${a.length}</button>`).join('')}${!ch||!(c.rx||EM).length?'':pk===m.id?(c.rx||EM).map(e=>`<button class="chip" data-r="${m.id}" data-e="${e}">${e}</button>`).join(''):`<button class="chip" data-p="${m.id}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 007 0M9 9.5v.1M15 9.5v.1"/></svg>＋</button>`}${ch?dl(m):''}</div>`;
  const vc=m=>Object.keys(m).filter(k=>k.startsWith('v_')).length+virtV(m,c),dl=m=>((m.from===uid&&m.kind==='text')?`<button class="chip" data-ed="${m.id}"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button>`:'')+((m.from===uid||c.owner===uid)?`<button class="chip" data-del="${m.id}"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button>`:'');
  const bd0=m=>m.al&&m.al.length>1?albH(m):m.kind==='poll'?pollH(m):m.kind==='file'?fileH(m):m.kind==='geo'?geoH(m):m.kind==='gift'?giftH(m):m.kind==='contact'?ctH(m):m.kind==='photo'?`<img class="ph" src="${m.u}" data-ph="${m.u}">`:m.kind==='video'?`<video class="ph" src="${m.u}" controls playsinline preload="metadata"></video>`:m.kind==='voice'?voiceH(m):m.kind==='circle'?`<div class="cvw"><video class="vc" src="${m.u}" playsinline muted loop autoplay preload="auto" data-vc="1"></video><button class="pl cpl" data-cp="${m.id}">▶</button></div>`:stH(m),cp=m=>m.text&&(m.kind==='photo'||m.kind==='video')?`<div class="cap">${E(m.text)}</div>`:'',bd=m=>bd0(m)+cp(m);
  A.innerHTML=`<div class="top"><button class="ib" id="bk"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t" id="hd" style="cursor:pointer">${icon(c)}<span class="tn">${E(t)}${isV(c)?vb():''}${window.pbd?pbd(c.type==='dm'?c.members.find(x=>x!==uid):''):''}${c.type==='dm'&&gone(c.members.find(x=>x!==uid))?FZ:''}</span><div class="sub" id="sbt" style="font-weight:400;font-size:12px">${fv?'Сообщения':c.type==='dm'?seenText(c.members.find(x=>x!==uid)):c.type==='saved'?'только для вас':(c.members.length+virtN(c))+(ch?' подписч.':' участн.')}</div></div>${ch&&c.owner===uid?'<button class="ib" id="ibx"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>':''}<div id="ha">${av(t,fv?dmCh:c.id,38)}</div></div>
@@ -1791,7 +1775,7 @@ function chatView(){
  A.querySelectorAll('[data-vc]').forEach(v=>{v.onerror=()=>vfix(v,v.getAttribute('src'))});A.querySelectorAll('[data-vc]').forEach(v=>v.onclick=()=>{v.muted=!v.muted;v.currentTime=0;v.play()});A.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>openCm(b.dataset.cm));A.querySelectorAll('[data-cp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=msgs.find(x=>x.id===b.dataset.cp);if(m)playCircle(m)});
  
  const send=async()=>{const x=$('#gi').value.trim();if(!x)return;if(c.type==='dm'&&(me.blk||[]).includes(c.members.find(k=>k!==uid)))return toast('Вы заблокировали этого пользователя. Разблокируйте его в профиле.');$('#gi').value='';$('#gi').style.height='';if(fv)return chMsg(chats.find(k=>k.id===dmCh)||{id:dmCh,title:c['in_'+dmCh],owner:c['io_'+dmCh]},x);if(ro)return chMsg(c,x);if(ed){const id=ed;ed=null;await mc(cur).doc(id).update({text:x,ed:1}).catch(e=>toast('Ошибка: '+(e.code||e.message)));return chatView()}const o={text:x};if(rp&&rp.c===cur){o.rp={id:rp.id,n:rp.n,t:rp.t};rp=null}await postMsg(o)};
- if($('#sbs'))$('#sbs').onclick=async()=>{try{await joinCh(c);for(let i=0;i<30&&!chats.some(x=>x.id===c.id&&x.members.includes(uid));i++)await new Promise(f=>setTimeout(f,100));chatView()}catch(e){toast('Не удалось подписаться')}};if($('#mt2'))$('#mt2').onclick=()=>{const l=me.muted||[];me.muted=mu0?l.filter(x=>x!==c.id):[...l,c.id];setU({muted:me.muted}).catch(()=>{});chatView()};if($('#sd')){$('#sd').onclick=send;const g=$('#gi');g.oninput=()=>{g.style.height='auto';g.style.height=Math.min(g.scrollHeight,140)+'px'};g.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}};if($('#at')){attachBtn($('#at'));$('#mic').onclick=()=>rec('voice');$('#cam').onclick=recCircle}}
+ if($('#sbs'))$('#sbs').onclick=async()=>{try{await joinCh(c);for(let i=0;i<30&&!chats.some(x=>x.id===c.id&&x.members.includes(uid));i++)await new Promise(f=>setTimeout(f,100));chatView()}catch(e){toast('Не удалось подписаться')}};if($('#mt2'))$('#mt2').onclick=()=>{const l=me.muted||[];me.muted=mu0?l.filter(x=>x!==c.id):[...l,c.id];setU({muted:me.muted}).catch(()=>{});chatView()};if($('#sd')){$('#sd').onclick=send;const g=$('#gi');g.oninput=()=>{g.style.height='auto';g.style.height=Math.min(g.scrollHeight,140)+'px'};g.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}};if($('#at')){$('#at').onclick=attachSheet;$('#mic').onclick=()=>rec('voice');$('#cam').onclick=recCircle}}
  chatX(c);if(cmDraw)cmDraw();
 }
 let stPin=[],mpD=null,stRaw=[],usg='',T0=0,cmDraw=null;const NT={},NTm={};
@@ -2031,7 +2015,7 @@ function setX(){thX();
  if($('#s_ct'))$('#s_ct').onclick=()=>{const L=(me.ct||[]).filter(i=>users[i]),w=pgs(hp('Контакты')+(L.map(i=>`<div class="row" data-o="${i}">${av(uname(i),i)}<div class="col"><div class="nm">${E(uname(i))}</div><div class="sub">@${E(users[i].username)}</div></div></div>`).join('')||'<div class="empty" style="padding:20px">Контактов пока нет. Откройте профиль человека и нажмите «в контакты».</div>'));w.querySelectorAll('[data-o]').forEach(r=>r.onclick=()=>{w.remove();openDM(r.dataset.o)})};
  if($('#s_nf'))$('#s_nf').onclick=()=>{const t=(k,l)=>`<div class="row"><div class="col">${l}</div><button class="sw ${me[k]?'':'on'}" data-tg="${k}"></button></div>`,w=pgs(hp('Уведомления и звуки')+`<div class="grp" style="margin:0">${t('nodm','Личные чаты')}${t('nogr','Группы')}${t('noch','Каналы')}${t('nosnd','Звук')}</div><button class="btn" id="np" style="width:100%;margin-top:12px">Разрешить системные уведомления</button><div class="sub" style="margin-top:8px">Уведомления приходят, пока приложение открыто или свёрнуто. Отдельный чат можно заглушить в его профиле (кнопка «звук»).</div>`);w.querySelectorAll('[data-tg]').forEach(x=>x.onclick=()=>{setU({[x.dataset.tg]:!me[x.dataset.tg]});x.classList.toggle('on')});w.querySelector('#np').onclick=()=>setupPush()};
  if($('#s_dt'))$('#s_dt').onclick=dataPage;
- if($('#s_pr'))$('#s_pr').onclick=privPage;if($('#s_pc'))$('#s_pc').onclick=colorPage;if($('#s_ph'))$('#s_ph').onclick=()=>pickImg(id=>setU({ph:id}).then(()=>main()));if($('#s_bio'))$('#s_bio').onclick=()=>{const v=prompt('О себе',me.bio||'');if(v!=null)setU({bio:v.trim()}).then(()=>toast('Сохранено'))};if($('#s_ab'))$('#s_ab').onclick=()=>pgs(hp('О приложении')+'<div style="line-height:1.6"><b style="font-size:18px;color:var(--tx)">Danret</b><div class="sub">версия 2</div><p style="margin:14px 0 0">Danret — современный мессенджер для общения с друзьями и близкими. Личные чаты, группы и каналы с реакциями и комментариями, голосовые сообщения и видеокружки, звонки, фото, видео и файлы, опросы, геопозиция и контакты.</p><p style="margin:12px 0 0">Делитесь историями, дарите подарки за молнии, получайте анонимные вопросы и делитесь своей визиткой. Оформление настраивается под вас: темы, цвета и фоны чатов.</p><p style="margin:12px 0 0">Сообщения хранятся в облаке и синхронизируются между устройствами, а новые сообщения приходят push-уведомлениями.</p></div><div class="sub" style="margin-top:12px">Файл в сообщении до ~0.7 МБ, кружок до 8 сек, голосовое до 45 сек.</div>');
+ if($('#s_pr'))$('#s_pr').onclick=privPage;if($('#s_pc'))$('#s_pc').onclick=colorPage;if($('#s_ph'))$('#s_ph').onclick=()=>pickImg(id=>setU({ph:id}).then(()=>main()));if($('#s_bio'))$('#s_bio').onclick=()=>{const v=prompt('О себе',me.bio||'');if(v!=null)setU({bio:v.trim()}).then(()=>toast('Сохранено'))};if($('#s_ab'))$('#s_ab').onclick=()=>pgs(hp('О приложении')+'<div class="sub" style="line-height:1.7">Danret · версия 2<br>Файл в сообщении до ~0.7 МБ, кружок до 8 сек, голосовое до 45 сек.</div>');
  if($('#mypf'))$('#mypf').onclick=myProfile;if($('#sed'))$('#sed').onclick=editProfile;if($('#bdv'))$('#bdv').onclick=()=>visSheet('Дата рождения','bdVis','contacts','Кто видит вашу дату рождения в профиле.');if($('#slv'))$('#slv').onclick=()=>{const v0=me.seenVis||'all',w=sheet(hd('Был(а) в сети')+`<div class="sub">Кто видит время вашего последнего посещения. Остальные увидят «был(а) недавно».</div><div class="seg">${[['all','Все'],['contacts','Контакты'],['none','Никто']].map(([k,v])=>`<button data-v="${k}" class="${v0===k?'on':''}">${v}</button>`).join('')}</div>`);w.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{setU({seenVis:b.dataset.v});w.remove()})};
 }
 const VL={all:'Все',contacts:'Контакты',none:'Никто'},MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -2159,7 +2143,7 @@ function settingsPage(){
  w.querySelector('#s_th').onclick=()=>design();
  w.querySelector('#s_ct').onclick=()=>{const L=(me.ct||[]).filter(i=>users[i]),p=pgs(hp('Контакты')+(L.map(i=>`<div class="row" data-o="${i}">${av(uname(i),i)}<div class="col"><div class="nm">${E(uname(i))}</div><div class="sub">@${E(users[i].username)}</div></div></div>`).join('')||'<div class="empty" style="padding:20px">Контактов пока нет.</div>'));p.querySelectorAll('[data-o]').forEach(r=>r.onclick=()=>{p.remove();openDM(r.dataset.o)})};
  w.querySelector('#inv').onclick=()=>{const link=location.origin+location.pathname+(me.username?'#u/'+me.username:'');copy(link);toast('Ссылка скопирована')};
- w.querySelector('#s_ab').onclick=()=>pgs(hp('О приложении')+'<div style="line-height:1.6"><b style="font-size:18px;color:var(--tx)">Danret</b><div class="sub">версия 2</div><p style="margin:14px 0 0">Danret — современный мессенджер для общения с друзьями и близкими. Личные чаты, группы и каналы с реакциями и комментариями, голосовые сообщения и видеокружки, звонки, фото, видео и файлы, опросы, геопозиция и контакты.</p><p style="margin:12px 0 0">Делитесь историями, дарите подарки за молнии, получайте анонимные вопросы и делитесь своей визиткой. Оформление настраивается под вас: темы, цвета и фоны чатов.</p><p style="margin:12px 0 0">Сообщения хранятся в облаке и синхронизируются между устройствами, а новые сообщения приходят push-уведомлениями.</p></div>');
+ w.querySelector('#s_ab').onclick=()=>pgs(hp('О приложении')+'<div class="sub" style="line-height:1.7">Danret · версия 2<br>Мессенджер на Firebase.</div>');
 }
 function foldersSheet(){const w=pgs(hp('Папки')+`<div class="grp">${FLS.map(([k,l])=>`<div class="row k" data-f="${k}"><div class="col nm">${k==='all'?'Все чаты':l}</div>${FLT===k?'<span class="chk">✓</span>':''}</div>`).join('')}</div>`);
  w.querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>{FLT=r.dataset.f;tab='chats';ar=false;w.remove();main()})}
@@ -2526,7 +2510,7 @@ let mto;new MutationObserver(()=>{clearTimeout(mto);mto=setTimeout(scanMedia,400
 .gfk{position:relative;overflow:hidden;border-radius:20px;background:var(--sf);aspect-ratio:.86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .gfk .gfe{font-size:50px;line-height:1}.gfp{background:rgba(255,190,40,.18);color:#ffc83d;border-radius:14px;padding:4px 10px;font-weight:700;font-size:14px}
 .gfr{position:absolute;right:-26px;top:10px;width:90px;transform:rotate(45deg);background:#34a8f5;color:#fff;font-size:10px;font-style:normal;font-weight:700;text-align:center;padding:2px 0}
-.gfm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;-webkit-tap-highlight-color:transparent}.gfmc{max-height:88vh;overflow:auto}.gfmc .gferr{color:#ff6b6b;font-size:13px;margin:-4px 0 10px;min-height:0}.gfk{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.gfm{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
 .gfmc{width:100%;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px calc(var(--sab,env(safe-area-inset-bottom,0px)) + 18px);text-align:center;position:relative}
 .gfmc .gfx2{position:absolute;left:12px;top:12px;width:34px;height:34px;font-size:15px}
 .gfbig{width:120px;height:120px;border-radius:28px;background:var(--sf);display:flex;align-items:center;justify-content:center;font-size:72px;margin:0 auto 8px}
@@ -3746,17 +3730,16 @@ function giftShop(oid,c){
   '<div class="gfgrid">'+L.map(card).join('')+'</div>';
   o.querySelector('#gx').onclick=()=>o.remove();
   o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
-  o.querySelectorAll('[data-g]').forEach(k=>k.onclick=e=>{e.preventDefault();try{pick(GF[k.dataset.g])}catch(er){console.error(er);toast('Не удалось открыть подарок')}})};
+  o.querySelectorAll('[data-g]').forEach(k=>k.onclick=()=>pick(GF[k.dataset.g]))};
  const pick=g=>{
   const m=document.createElement('div');m.className='gfm';const nm=uname(oid);
   m.innerHTML='<div class="gfmc"><button class="gfx2">✕</button>'+gfStage(g)+'<h3>'+E(g.n)+'</h3><div class="gfsub2">Подарок для '+E(nm)+'. '+E(nm)+' сможет добавить его в профиль или обменять на '+gfBack(g.p)+' молний.</div><input id="gfc" maxlength="120" placeholder="Подпись к подарку (необязательно)"><button class="gfsend">Отправить за ⚡ '+g.p+'</button></div>';
-  document.body.appendChild(m);try{gfMount(m,g)}catch(e){}m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('.gfx2').onclick=()=>m.remove();
-  {const bal0=(me&&me.bolts)||0;if(bal0<g.p){const er=document.createElement('div');er.className='gferr';er.textContent='Не хватает молний: нужно '+g.p+', у вас '+bal0+'. Пополнить можно в настройках.';m.querySelector('#gfc').before(er)}}
+  o.appendChild(m);gfMount(m,g);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('.gfx2').onclick=()=>m.remove();
   m.querySelector('.gfsend').onclick=async()=>{
    if(busy)return;const bal=(me&&me.bolts)||0;
    if(bal<g.p){toast('Не хватает молний: нужно '+g.p+', у вас '+bal);return}
    busy=true;const cmt=m.querySelector('#gfc').value.trim(),ts=Date.now(),gd=ts.toString(36)+rid(),no=g.c?Math.floor(1000+Math.random()*998000):0;
-   m.remove();o.remove();inf=null;sub=null;openChat(c.id);gfFly(g);
+   o.remove();inf=null;sub=null;openChat(c.id);gfFly(g);
    try{
     await setU({bolts:firebase.firestore.FieldValue.increment(-g.p)});
     try{await db.collection('gifts').doc(gd).set({from:uid,to:oid,gid:g.id,price:g.p,no,cmt,ts,chat:c.id})}catch(e){}
@@ -6082,4 +6065,95 @@ document.addEventListener('scroll',function(){if(!t)h.classList.add('dnscr');cle
 /* 0.10.9 — строки списка вне экрана не считаем */
 .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 64px}
 </style>
+<style id="dn-live">
+/* ===== 0.11.0 «ЖИВОЙ ИНТЕРФЕЙС»: свечение, волна списка, ряби, пульс отправки ===== */
+#lvA{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;transform:translate3d(var(--lx,0px),var(--ly,0px),0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#lvA i{position:absolute;border-radius:50%;opacity:.5;will-change:transform;transition:opacity .9s ease}
+#lvA i:nth-child(1){width:70vmax;height:70vmax;left:-28vmax;top:-26vmax;background:radial-gradient(circle,#7c5cff 0,rgba(124,92,255,0) 62%);animation:lvF1 24s ease-in-out infinite alternate}
+#lvA i:nth-child(2){width:66vmax;height:66vmax;right:-30vmax;bottom:-28vmax;background:radial-gradient(circle,#2f7bff 0,rgba(47,123,255,0) 62%);animation:lvF2 29s ease-in-out infinite alternate}
+#lvA i:nth-child(3){width:44vmax;height:44vmax;left:30%;top:38%;opacity:.28;background:radial-gradient(circle,#c04bff 0,rgba(192,75,255,0) 62%);animation:lvF3 35s ease-in-out infinite alternate}
+html.apf #lvA i:nth-child(3){display:none}
+@keyframes lvF1{to{transform:translate3d(16vmax,12vmax,0) scale(1.18)}}
+@keyframes lvF2{to{transform:translate3d(-18vmax,-12vmax,0) scale(1.12)}}
+@keyframes lvF3{to{transform:translate3d(-14vmax,14vmax,0) scale(1.3)}}
+#lvA.beat i{opacity:.82}#lvA.beat i:nth-child(3){opacity:.5}
+html[data-theme=light] #lvA i,html.lt #lvA i{opacity:.26}
+@media(prefers-color-scheme:light){html:not([data-theme=dark]) #lvA i{opacity:.26}}
+html.dnscr #lvA i,html.lvhid #lvA i{animation-play-state:paused}
+/* волна появления чатов */
+.lv-in{animation:lvRow .55s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes lvRow{from{opacity:0;transform:translate3d(0,16px,0) scale(.97)}to{opacity:1;transform:none}}
+.row .av{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+.row:active .av{transform:scale(.92)}
+/* непрочитанные дышат */
+.ubd:not(.mu){animation:lvBd 2.6s ease-in-out infinite}
+@keyframes lvBd{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(124,92,255,0)}50%{transform:scale(1.12);box-shadow:0 0 12px 1px rgba(124,92,255,.6)}}
+/* рябь от нажатия */
+.lvRw{position:fixed;overflow:hidden;pointer-events:none;z-index:7}
+.lvRw i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 70%);transform:scale(0);animation:lvRp .6s ease-out forwards}
+@keyframes lvRp{to{transform:scale(1);opacity:0}}
+/* кнопка отправки оживает, когда есть текст */
+html:not(#_) .send:has(textarea:not(:placeholder-shown)) #sd{animation:lvSd 1.6s ease-out infinite}
+@keyframes lvSd{0%{box-shadow:0 0 0 0 rgba(124,92,255,.6)}100%{box-shadow:0 0 0 15px rgba(124,92,255,0)}}
+#sd.lvFly svg{animation:lvFly .45s cubic-bezier(.3,.8,.3,1)}
+@keyframes lvFly{0%{transform:none;opacity:1}45%{transform:translate(14px,-14px) scale(.7);opacity:0}46%{transform:translate(-14px,14px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#lvA i,.lv-in,.ubd,.send #sd{animation:none!important}.lvRw{display:none}}
+</style>
+<script id="dn-live-js">
+(function(){
+var D=document,H=D.documentElement,B=D.body,RM=false;
+try{RM=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+/* 1) живое свечение за интерфейсом */
+var A=D.createElement('div');A.id='lvA';A.innerHTML='<i></i><i></i><i></i>';B.insertBefore(A,B.firstChild);
+var beat=function(){A.classList.add('beat');setTimeout(function(){A.classList.remove('beat')},850)};
+/* лёгкий параллакс от пальца */
+var px=0;
+D.addEventListener('touchmove',function(e){
+ if(px||RM)return;var t=e.touches&&e.touches[0];if(!t)return;
+ px=requestAnimationFrame(function(){px=0;
+  A.style.setProperty('--lx',((t.clientX/innerWidth-.5)*-26).toFixed(1)+'px');
+  A.style.setProperty('--ly',((t.clientY/innerHeight-.5)*-26).toFixed(1)+'px')})
+},{passive:true});
+D.addEventListener('visibilitychange',function(){H.classList.toggle('lvhid',D.hidden)});
+/* 2) волна появления чатов + пульс при новом сообщении */
+var seen=new Map(),lastList=0,prevN=0,q=0;
+function tick(){
+ q=0;var now=Date.now(),l=D.querySelector('.clist');
+ if(!l){if(seen.size&&now-lastList>700)seen.clear()}
+ else{
+  lastList=now;var i=0;
+  l.querySelectorAll(':scope>.row[data-c]').forEach(function(r){
+   var id=r.getAttribute('data-c'),s=seen.get(id);
+   if(!s){s={t:now,i:i<10?i:10};seen.set(id,s);i++}
+   var left=s.i*45+560-(now-s.t);
+   if(left>0&&!RM){r.style.animationDelay=(s.i*45-(now-s.t))+'ms';r.classList.add('lv-in')}
+  })
+ }
+ var ms=D.querySelector('.msgs:not(.cmm)');
+ if(!ms){prevN=0}
+ else{var n=ms.querySelectorAll('.b,.post').length;if(prevN&&n>prevN&&ms.querySelector('.nwm')&&!RM)beat();prevN=n}
+}
+new MutationObserver(function(){if(!q)q=requestAnimationFrame(tick)}).observe(B,{childList:true,subtree:true});
+tick();
+/* 3) рябь и лёгкая вибрация при нажатии */
+var SEL='.row[data-c],.row[data-u],.row[data-j],.row[data-m],.row.k,.grp .row,.btn,.pill,.acts button,.chip,.seg button,.tabs button,#sd';
+D.addEventListener('pointerdown',function(e){
+ var t=e.target&&e.target.closest&&e.target.closest(SEL);if(!t||t.disabled)return;
+ try{if(navigator.vibrate&&(t.id==='sd'||t.matches('.tabs button,.btn')))navigator.vibrate(6)}catch(er){}
+ if(RM)return;
+ var r=t.getBoundingClientRect();if(r.width<24||r.height<24||r.height>innerHeight*.6)return;
+ var w=D.createElement('div'),d=Math.max(r.width,r.height)*2.2,s=D.createElement('i');
+ w.className='lvRw';
+ w.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+getComputedStyle(t).borderRadius;
+ s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+ w.appendChild(s);B.appendChild(w);setTimeout(function(){w.remove()},650)
+},{passive:true});
+D.addEventListener('scroll',function(){var a=D.querySelectorAll('.lvRw');for(var i=0;i<a.length;i++)a[i].remove()},{capture:true,passive:true});
+/* 4) «самолётик» при отправке */
+D.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b||RM)return;
+ b.classList.remove('lvFly');void b.offsetWidth;b.classList.add('lvFly');setTimeout(function(){b.classList.remove('lvFly')},480)
+},true);
+})();
+</script>
 </body></html>
