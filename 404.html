@@ -8,13 +8,9 @@
 
  /* 1) Наблюдатели DOM: десятки сканов на каждое изменение -> один пакетный вызов раз в ~90мс (записи не теряются) */
  var NM=window.MutationObserver;
- /* ОЧЕРЕДЬ: ~20 «сканеров» страницы больше не бегут все разом (это и замораживало экран на 1-2 сек) — по одному, с паузой на отрисовку */
+ /* очередь: ~20 «сканеров» страницы идут по одному, с паузой на отрисовку (без зависаний на 1-2 сек) */
  var Q=[],qOn=0;
- function pump(){
-  qOn=0;var t0=performance.now();
-  while(Q.length&&performance.now()-t0<6){var f=Q.shift();try{f()}catch(e){console.error(e)}}
-  if(Q.length){qOn=1;setTimeout(pump,24)}
- }
+ function pump(){qOn=0;var t0=performance.now();while(Q.length&&performance.now()-t0<6){var f=Q.shift();try{f()}catch(e){console.error(e)}}if(Q.length){qOn=1;setTimeout(pump,24)}}
  function pushQ(f){Q.push(f);if(!qOn){qOn=1;setTimeout(pump,0)}}
  if(NM){
   window.MutationObserver=function(cb){
@@ -926,7 +922,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.11.1';
+const APP_NAME='0.12.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6073,105 +6069,93 @@ document.addEventListener('scroll',function(){if(!t)h.classList.add('dnscr');cle
 /* 0.10.9 — строки списка вне экрана не считаем */
 .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 64px}
 </style>
-<style id="dn-live">
-/* ===== 0.11.0 «ЖИВОЙ ИНТЕРФЕЙС»: свечение, волна списка, ряби, пульс отправки ===== */
-#lvA{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;transform:translate3d(var(--lx,0px),var(--ly,0px),0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-#lvA i{position:absolute;border-radius:50%;opacity:.5;will-change:transform;transition:opacity .9s ease}
-#lvA i:nth-child(1){width:70vmax;height:70vmax;left:-28vmax;top:-26vmax;background:radial-gradient(circle,#7c5cff 0,rgba(124,92,255,0) 62%);animation:lvF1 24s ease-in-out infinite alternate}
-#lvA i:nth-child(2){width:66vmax;height:66vmax;right:-30vmax;bottom:-28vmax;background:radial-gradient(circle,#2f7bff 0,rgba(47,123,255,0) 62%);animation:lvF2 29s ease-in-out infinite alternate}
-#lvA i:nth-child(3){width:44vmax;height:44vmax;left:30%;top:38%;opacity:.28;background:radial-gradient(circle,#c04bff 0,rgba(192,75,255,0) 62%);animation:lvF3 35s ease-in-out infinite alternate}
-html.apf #lvA,html.apf .lvRw{display:none!important}html.apf .lv-in,html.apf .ubd:not(.mu){animation:none!important}
-@keyframes lvF1{to{transform:translate3d(16vmax,12vmax,0) scale(1.18)}}
-@keyframes lvF2{to{transform:translate3d(-18vmax,-12vmax,0) scale(1.12)}}
-@keyframes lvF3{to{transform:translate3d(-14vmax,14vmax,0) scale(1.3)}}
-#lvA.beat i{opacity:.82}#lvA.beat i:nth-child(3){opacity:.5}
-html[data-theme=light] #lvA i,html.lt #lvA i{opacity:.26}
-@media(prefers-color-scheme:light){html:not([data-theme=dark]) #lvA i{opacity:.26}}
-html.dnscr #lvA i,html.lvhid #lvA i{animation-play-state:paused}
-/* волна появления чатов */
-.lv-in{animation:lvRow .55s cubic-bezier(.2,.9,.25,1.1) both}
-@keyframes lvRow{from{opacity:0;transform:translate3d(0,16px,0) scale(.97)}to{opacity:1;transform:none}}
-.row .av{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
-.row:active .av{transform:scale(.92)}
-/* непрочитанные дышат */
-.ubd:not(.mu){animation:lvBd 2.6s ease-in-out infinite}
-@keyframes lvBd{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(124,92,255,0)}50%{transform:scale(1.12);box-shadow:0 0 12px 1px rgba(124,92,255,.6)}}
-/* рябь от нажатия */
-.lvRw{position:fixed;overflow:hidden;pointer-events:none;z-index:7}
-.lvRw i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 70%);transform:scale(0);animation:lvRp .6s ease-out forwards}
-@keyframes lvRp{to{transform:scale(1);opacity:0}}
-/* кнопка отправки оживает, когда есть текст */
-html:not(#_) .send:has(textarea:not(:placeholder-shown)) #sd{animation:lvSd 1.6s ease-out infinite}
-@keyframes lvSd{0%{box-shadow:0 0 0 0 rgba(124,92,255,.6)}100%{box-shadow:0 0 0 15px rgba(124,92,255,0)}}
-#sd.lvFly svg{animation:lvFly .45s cubic-bezier(.3,.8,.3,1)}
-@keyframes lvFly{0%{transform:none;opacity:1}45%{transform:translate(14px,-14px) scale(.7);opacity:0}46%{transform:translate(-14px,14px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){#lvA i,.lv-in,.ubd,.send #sd{animation:none!important}.lvRw{display:none}}
+<style id="dn-max">
+/* ===== 0.12.0 «MAX-стиль»: плоский тёмный/светлый интерфейс, синий акцент, быстрые «пружинные» анимации ===== */
+:root:not(#_):not(#__){--bg:#0e0f12;--sf:#1b1c22;--tx:#f2f3f5;--mu:#8c8f9a;--ln:rgba(255,255,255,.07);--ac:#2f7bff;--me:#2f7bff;
+ --mxbg:#0e0f12;--mxbar:#13141a;--mxsf:#1b1c22;--mxin:#202127;--mxpress:rgba(255,255,255,.06);--mxln:rgba(255,255,255,.07);--mxmu:#8c8f9a;--mxtx:#f2f3f5}
+:root[data-theme=light]:not(#_):not(#__){--bg:#fff;--sf:#f1f2f5;--tx:#0d0e11;--mu:#7d818c;--ln:rgba(0,0,0,.07);
+ --mxbg:#fff;--mxbar:#fff;--mxsf:#f1f2f5;--mxin:#eef0f4;--mxpress:rgba(0,0,0,.05);--mxln:rgba(0,0,0,.07);--mxmu:#7d818c;--mxtx:#0d0e11}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]):not(#_):not(#__){--bg:#fff;--sf:#f1f2f5;--tx:#0d0e11;--mu:#7d818c;--ln:rgba(0,0,0,.07);
+ --mxbg:#fff;--mxbar:#fff;--mxsf:#f1f2f5;--mxin:#eef0f4;--mxpress:rgba(0,0,0,.05);--mxln:rgba(0,0,0,.07);--mxmu:#7d818c;--mxtx:#0d0e11}}
+html:not(#_):not(#__) body,html:not(#_):not(#__) #app{background:var(--mxbg)!important;color:var(--mxtx)}
+html:not(#_):not(#__) body::before,html:not(#_):not(#__) body::after,html:not(#_):not(#__) #app::before{display:none!important}
+/* шапка: заголовок слева, плоская */
+html:not(#_):not(#__) .top{background:var(--mxbg)!important;border:0!important;box-shadow:none!important;justify-content:flex-start;padding:10px 14px 6px;gap:8px}
+html:not(#_):not(#__) .top .t{flex:1;text-align:left!important;font-size:24px;font-weight:700;letter-spacing:-.2px}
+html:not(#_):not(#__) .cmv .top .t,html:not(#_):not(#__) .msgs ~ .top .t{font-size:17px}
+html:not(#_):not(#__) .ib{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mxtx)}
+html:not(#_):not(#__) #nw{background:var(--ac)!important;color:#fff!important;width:38px;height:38px;border-radius:50%}
+/* поиск и истории */
+html:not(#_):not(#__) .srch{background:var(--mxsf)!important;border:0!important;border-radius:14px!important;height:40px;margin:2px 14px 8px!important;color:var(--mxmu)!important;box-shadow:none!important}
+html:not(#_):not(#__) .stc .ring{background:conic-gradient(var(--ac),#8fb4ff,var(--ac))!important;box-shadow:none!important}
+/* список чатов: без карточки, без разделителей, как в МАХ */
+html:not(#_):not(#__) .clist{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
+html:not(#_):not(#__) .clist>.row{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 16px!important;min-height:66px;gap:12px;transition:background-color .14s ease}
+html:not(#_):not(#__) .clist>.row:active{background:var(--mxpress)!important}
+html:not(#_):not(#__) .clist>.row .av{width:52px;height:52px;font-size:21px;flex:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+html:not(#_):not(#__) .clist>.row:active .av{transform:scale(.93)}
+html:not(#_):not(#__) .row .nm{font-size:16px;font-weight:600;color:var(--mxtx)}
+html:not(#_):not(#__) .row .sub{color:var(--mxmu);font-size:14px}
+html:not(#_):not(#__) .ubd{background:var(--ac)!important;color:#fff!important;min-width:22px;height:22px;line-height:22px;padding:0 7px;border-radius:11px;font-size:12px;font-weight:600;box-shadow:none!important;animation:none}
+html:not(#_):not(#__) .ubd.mu{background:#565963!important}
+html:not(#_):not(#__) .dtk{color:var(--ac)}
+/* нижняя панель: плоская, на всю ширину, пять... в МАХ — иконки + подписи, активная синяя */
+html:not(#_):not(#__) .tabs{left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;width:100%!important;max-width:none!important;border-radius:0!important;
+ padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))!important;background:var(--mxbar)!important;border:0!important;border-top:1px solid var(--mxln)!important;box-shadow:none!important;gap:0!important;position:fixed}
+html:not(#_):not(#__) .tabs .tb{display:flex;width:100%;position:relative;z-index:1}
+html:not(#_):not(#__) .tabs .tb button{flex:1;background:none!important;border:0!important;box-shadow:none!important;color:var(--mxmu)!important;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:4px 0;transition:color .18s ease}
+html:not(#_):not(#__) .tabs .tb button.on{color:var(--ac)!important}
+html:not(#_):not(#__) .tabs .tb button svg{width:26px;height:26px}
+html:not(#_):not(#__) .tabs .tb button:active svg,html:not(#_):not(#__) .tabs .tb button:active .tav{transform:scale(.86)}
+html:not(#_):not(#__) .tabs .tb button svg,html:not(#_):not(#__) .tabs .tb button .tav{transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
+html:not(#_):not(#__) .tabs .tp{position:absolute;top:0;left:0;width:50%;height:3px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;transition:transform .34s cubic-bezier(.3,1.35,.4,1)!important;z-index:2}
+html:not(#_):not(#__) .tabs .tp::after{content:"";display:block;width:30px;height:3px;margin:0 auto;border-radius:0 0 3px 3px;background:var(--ac)}
+html:not(#_):not(#__) .main{padding-bottom:84px!important}
+/* чат: плоские пузыри, синие исходящие */
+html:not(#_):not(#__) .b{background:var(--mxin)!important;color:var(--mxtx)!important;border-radius:18px;border-bottom-left-radius:6px;box-shadow:none!important}
+html:not(#_):not(#__) .b.me{background:var(--ac)!important;color:#fff!important;border-radius:18px;border-bottom-right-radius:6px}
+html:not(#_):not(#__) .b.me i,html:not(#_):not(#__) .b.me small{color:rgba(255,255,255,.78)!important}
+html:not(#_):not(#__) .b i{color:var(--mxmu)}
+html:not(#_):not(#__) .nwm{animation:mxPop .26s cubic-bezier(.2,1.25,.4,1) both;transform-origin:0 100%}
+html:not(#_):not(#__) .b.me.nwm,html:not(#_):not(#_) .cr.mine .nwm{transform-origin:100% 100%}
+@keyframes mxPop{from{opacity:0;transform:translate3d(0,10px,0) scale(.9)}to{opacity:1;transform:none}}
+/* поле ввода */
+html:not(#_):not(#__) .send{background:var(--mxbg)!important;border:0!important;box-shadow:none!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;gap:8px;align-items:flex-end}
+html:not(#_):not(#__) .send textarea,html:not(#_):not(#__) .send input{background:var(--mxsf)!important;border:0!important;border-radius:22px!important;color:var(--mxtx)!important;padding:11px 16px!important;box-shadow:none!important}
+html:not(#_):not(#__) .send .btn,html:not(#_):not(#__) #sd{background:var(--ac)!important;color:#fff!important;border:0!important;border-radius:50%!important;width:42px;height:42px;padding:0!important;box-shadow:none!important;transition:transform .2s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+html:not(#_):not(#__) #sd:active{transform:scale(.88)}
+html:not(#_):not(#__) .av,html:not(#_):not(#__) .avo .av{box-shadow:none!important}
+/* первый показ чатов: быстрая волна (один раз на чат) */
+.mx-in{animation:mxRow .38s cubic-bezier(.2,.9,.25,1.05) both}
+@keyframes mxRow{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mx-in,.nwm{animation:none!important}}
+/* скорость на слабом Android */
+html.apf :is(#_,*) .ubd,html.apf :is(#_,*) .tyb i{animation:none!important}
+html.apf :is(#_,*) .msgs .b,html.apf :is(#_,*) .row{will-change:auto!important}
+html.apf :is(#_,*) .srv,html.apf :is(#_,*) .sheet,html.apf :is(#_,*) .sheet>div{animation-duration:.14s!important}
+html.apf .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 66px}
 </style>
-<script id="dn-live-js">
+<script id="dn-max-js">
 (function(){
-if(window.__apf)return;/* на Android — режим скорости: тяжёлые украшения выключены */
-var D=document,H=D.documentElement,B=D.body,RM=false;
+var D=document,B=D.body,RM=false,seen=new Map(),lastList=0,q=0;
 try{RM=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
-/* 1) живое свечение за интерфейсом */
-var A=D.createElement('div');A.id='lvA';A.innerHTML='<i></i><i></i><i></i>';B.insertBefore(A,B.firstChild);
-var beat=function(){A.classList.add('beat');setTimeout(function(){A.classList.remove('beat')},850)};
-/* лёгкий параллакс от пальца */
-var px=0;
-D.addEventListener('touchmove',function(e){
- if(px||RM)return;var t=e.touches&&e.touches[0];if(!t)return;
- px=requestAnimationFrame(function(){px=0;
-  A.style.setProperty('--lx',((t.clientX/innerWidth-.5)*-26).toFixed(1)+'px');
-  A.style.setProperty('--ly',((t.clientY/innerHeight-.5)*-26).toFixed(1)+'px')})
-},{passive:true});
-D.addEventListener('visibilitychange',function(){H.classList.toggle('lvhid',D.hidden)});
-/* 2) волна появления чатов + пульс при новом сообщении */
-var seen=new Map(),lastList=0,prevN=0,q=0;
 function tick(){
  q=0;var now=Date.now(),l=D.querySelector('.clist');
- if(!l){if(seen.size&&now-lastList>700)seen.clear()}
- else{
-  lastList=now;var i=0;
-  l.querySelectorAll(':scope>.row[data-c]').forEach(function(r){
-   var id=r.getAttribute('data-c'),s=seen.get(id);
-   if(!s){s={t:now,i:i<10?i:10};seen.set(id,s);i++}
-   var left=s.i*45+560-(now-s.t);
-   if(left>0&&!RM){r.style.animationDelay=(s.i*45-(now-s.t))+'ms';r.classList.add('lv-in')}
-  })
- }
- var ms=D.querySelector('.msgs:not(.cmm)');
- if(!ms){prevN=0}
- else{var n=ms.querySelectorAll('.b,.post').length;if(prevN&&n>prevN&&ms.querySelector('.nwm')&&!RM)beat();prevN=n}
+ if(!l){if(seen.size&&now-lastList>700)seen.clear();return}
+ lastList=now;var i=0;
+ l.querySelectorAll(':scope>.row[data-c]').forEach(function(r){
+  var id=r.getAttribute('data-c'),s=seen.get(id);
+  if(!s){s={t:now,i:i<9?i:9};seen.set(id,s);i++}
+  var left=s.i*38+420-(now-s.t);
+  if(left>0&&!RM){r.style.animationDelay=(s.i*38-(now-s.t))+'ms';r.classList.add('mx-in')}
+ })
 }
 new MutationObserver(function(){if(!q)q=requestAnimationFrame(tick)}).observe(B,{childList:true,subtree:true});
 tick();
-/* 3) рябь и лёгкая вибрация при нажатии */
-var SEL='.row[data-c],.row[data-u],.row[data-j],.row[data-m],.row.k,.grp .row,.btn,.pill,.acts button,.chip,.seg button,.tabs button,#sd';
 D.addEventListener('pointerdown',function(e){
- var t=e.target&&e.target.closest&&e.target.closest(SEL);if(!t||t.disabled)return;
- try{if(navigator.vibrate&&(t.id==='sd'||t.matches('.tabs button,.btn')))navigator.vibrate(6)}catch(er){}
- if(RM)return;
- var r=t.getBoundingClientRect();if(r.width<24||r.height<24||r.height>innerHeight*.6)return;
- var w=D.createElement('div'),d=Math.max(r.width,r.height)*2.2,s=D.createElement('i');
- w.className='lvRw';
- w.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+getComputedStyle(t).borderRadius;
- s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
- w.appendChild(s);B.appendChild(w);setTimeout(function(){w.remove()},650)
+ var t=e.target&&e.target.closest&&e.target.closest('.tabs .tb button,#sd');
+ if(t){try{navigator.vibrate&&navigator.vibrate(7)}catch(er){}}
 },{passive:true});
-D.addEventListener('scroll',function(){var a=D.querySelectorAll('.lvRw');for(var i=0;i<a.length;i++)a[i].remove()},{capture:true,passive:true});
-/* 4) «самолётик» при отправке */
-D.addEventListener('click',function(e){
- var b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b||RM)return;
- b.classList.remove('lvFly');void b.offsetWidth;b.classList.add('lvFly');setTimeout(function(){b.classList.remove('lvFly')},480)
-},true);
 })();
 </script>
-
-<style id="dn-speed">
-/* 0.11.1 СКОРОСТЬ на Android: без бесконечных анимаций и тяжёлых слоёв, короткие переходы */
-html.apf :is(#_,*) .ubd,html.apf :is(#_,*) .send #sd,html.apf :is(#_,*) .tyb i{animation:none!important}
-html.apf :is(#_,*) .msgs .b,html.apf :is(#_,*) .row{will-change:auto!important;transition:none!important}
-html.apf :is(#_,*) .srv,html.apf :is(#_,*) .sheet,html.apf :is(#_,*) .sheet>div,html.apf :is(#_,*) #app>*{animation-duration:.12s!important}
-html.apf body::before{display:none!important}
-html.apf .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 64px}
-</style>
 </body></html>
