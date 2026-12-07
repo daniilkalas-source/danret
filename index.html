@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.16.2';
+const APP_NAME='0.17.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6673,6 +6673,62 @@ html:not(.lt) .dqh2 .ib,html body #app .dqh .ib{background:none}
   }catch(e){console.error(e)}
   return r;
  };
+})();
+</script>
+<style id="dn3d">
+/* ===== Danret 0.17.0: 3D-вид ===== */
+img.e3{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
+.gfmc img.e3,.gfstage img.e3{width:1em;height:1em;animation:e3f 3s ease-in-out infinite}
+@keyframes e3f{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+html body #app .btn,html body .btn{background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.25)}
+html body #app .grp,html body .sheet .grp{box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+html body #app .dqr svg,html body #app .row svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.vcd{background:linear-gradient(160deg,var(--qa,#2b5876),var(--qb,#4e4376))!important;border-radius:26px;padding:18px}
+.vcq{background:#fff;border-radius:24px;padding:16px;box-shadow:0 18px 30px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.12);transform:perspective(700px) rotateX(4deg)}
+.vcq svg{width:100%;height:auto}
+.qcs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px 4px}
+.qcs i{aspect-ratio:1;border-radius:50%;box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.5),inset 0 -4px 6px rgba(0,0,0,.3);cursor:pointer}
+.qcs i.on{outline:3px solid #fff}
+</style>
+<script id="dn3ds">
+(function(){
+var CDN='https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/';
+var RX=/(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)/gu;
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CANVAS:1,NOSCRIPT:1,IMG:1};
+function cps(e){var a=[];for(var c of e)a.push(c.codePointAt(0).toString(16));return a}
+function mk(e){
+ var im=new Image(),c=cps(e),nf=c.filter(function(x){return x!=='fe0f'}),L=[nf.join('-'),c.join('-'),nf[0]],i=0;
+ im.className='e3';im.alt=e;im.draggable=false;im.src=CDN+L[0]+'.webp';
+ im.onerror=function(){i++;if(i<L.length)im.src=CDN+L[i]+'.webp';else{im.onerror=null;im.replaceWith(document.createTextNode(e))}};
+ return im}
+function conv(n){
+ if(n.nodeType===3){
+  var t=n.nodeValue;if(!t||t.length>2000)return;RX.lastIndex=0;if(!RX.test(t))return;RX.lastIndex=0;
+  var f=document.createDocumentFragment(),last=0,m;
+  while((m=RX.exec(t))){if(/^[0-9#*]$/.test(m[0]))continue;f.appendChild(document.createTextNode(t.slice(last,m.index)));f.appendChild(mk(m[0]));last=m.index+m[0].length}
+  if(!last)return;f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)
+ }else if(n.nodeType===1&&!SKIP[n.tagName]&&!n.isContentEditable&&!n.classList.contains('e3')){
+  for(var c=n.firstChild,nx;c;c=nx){nx=c.nextSibling;conv(c)}
+ }}
+var q=0,pend=[];
+function run(){q=0;var p=pend;pend=[];p.forEach(function(n){if(n.isConnected)conv(n)})}
+new MutationObserver(function(ms){ms.forEach(function(m){
+ if(m.type==='characterData')pend.push(m.target.parentNode||m.target);
+ else m.addedNodes.forEach(function(n){pend.push(n)})});
+ if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+conv(document.body);
+/* цвет QR-визитки */
+var QC=[['#2b5876','#4e4376'],['#134e5e','#71b280'],['#cb2d3e','#ef473a'],['#f2994a','#f2c94c'],['#8e2de2','#4a00e0'],['#00c6ff','#0072ff'],['#ee0979','#ff6a00'],['#485563','#29323c'],['#11998e','#38ef7d'],['#fc4a1a','#f7b733'],['#654ea3','#eaafc8'],['#000000','#434343']];
+function qr(){var d=document.querySelector('.vcd');if(!d||d.querySelector('.qcs'))return;
+ var k=+localStorage.dn_qrc||0,b=document.createElement('div');b.className='qcs';
+ function ap(i){var c=QC[i];d.style.setProperty('--qa',c[0]);d.style.setProperty('--qb',c[1]);try{localStorage.dn_qrc=i}catch(e){}[].forEach.call(b.children,function(x,j){x.classList.toggle('on',j===i)})}
+ QC.forEach(function(c,i){var e=document.createElement('i');e.style.background='linear-gradient(160deg,'+c[0]+','+c[1]+')';e.onclick=function(){ap(i)};b.appendChild(e)});
+ d.appendChild(b);ap(k)}
+/* пункты в справке настроек, как в Telegram */
+function help(){var r=document.querySelector('.dqs [data-a="h1"]');if(!r||document.querySelector('.dnh3'))return;
+ var g=r.closest('.dqg,.grp')||r.parentNode,items=[['Задать вопрос','Напишите в чат Danret'],['Вопросы о Danret','Ответы на частые вопросы'],['Возможности Danret','Что нового в версии '+(window.APP_NAME||'')],['Политика конфиденциальности','Как мы храним данные']];
+ items.forEach(function(it){var d=document.createElement('div');d.className=r.className+' dnh3';d.innerHTML='<div><b>'+it[0]+'</b></div>';d.onclick=function(){try{toast(it[1])}catch(e){}};r.parentNode.insertBefore(d,r.nextSibling)})}
+new MutationObserver(function(){qr();help()}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
