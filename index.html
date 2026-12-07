@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.13.0';
+const APP_NAME='0.13.1';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -2042,7 +2042,7 @@ const avW=()=>Math.min(window.innerWidth,620);
 function avH(n,id,sz,k){return `<div class="avw ${avX[k]?'avx':''}" data-k="${k}" data-b="${sz}" style="display:flex;justify-content:center;cursor:pointer">${av(n,id,avX[k]?avW():sz)}</div>`}
 function pullAva(root){const sc=root.querySelector('.main');if(!sc)return;root.querySelectorAll('.avw').forEach(w=>{
  const k=w.dataset.k,b=+w.dataset.b,a=w.querySelector('.av')||w.firstElementChild;if(!a)return;
- const put=(sz,r,an)=>{w.classList.toggle('pl',sz>b+2);w.classList.toggle('an',!!an);a.style.width=a.style.height=sz+'px';a.style.fontSize=sz*.4+'px';a.style.borderRadius=r+'%'},
+ const put=(sz,r,an)=>{w.classList.toggle('avpl',sz>b+2);w.classList.toggle('an',!!an);a.style.width=a.style.height=sz+'px';a.style.fontSize=sz*.4+'px';a.style.borderRadius=r+'%'},
   open=()=>{avX[k]=1;w.classList.add('avx');put(avW(),0,1)},shut=()=>{avX[k]=0;w.classList.remove('avx');put(b,50,1)};
  let y0=null,p=0,dr=0;
  w.onclick=()=>avX[k]?shut():open();
@@ -6111,9 +6111,9 @@ html:not(#_):not(#__) .tabs .tp{position:absolute;top:0;left:0;width:50%;height:
 html:not(#_):not(#__) .tabs .tp::after{content:"";display:block;width:30px;height:3px;margin:0 auto;border-radius:0 0 3px 3px;background:var(--ac)}
 html:not(#_):not(#__) .main{padding-bottom:84px!important}
 /* чат: плоские пузыри, синие исходящие */
-html:not(#_):not(#__) .b{background:var(--mxin)!important;color:var(--mxtx)!important;border-radius:18px;border-bottom-left-radius:6px;box-shadow:none!important}
-html:not(#_):not(#__) .b.me{background:var(--ac)!important;color:#fff!important;border-radius:18px;border-bottom-right-radius:6px}
-html:not(#_):not(#__) .b.me i,html:not(#_):not(#__) .b.me small{color:rgba(255,255,255,.78)!important}
+html:not(#_):not(#__) .b:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)){background:var(--mxin)!important;color:var(--mxtx)!important;border-radius:18px;border-bottom-left-radius:6px;box-shadow:none!important}
+html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)){background:var(--ac)!important;color:#fff!important;border-radius:18px;border-bottom-right-radius:6px}
+html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)) i,html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)) small{color:rgba(255,255,255,.78)!important}
 html:not(#_):not(#__) .b i{color:var(--mxmu)}
 html:not(#_):not(#__) .nwm{animation:mxPop .26s cubic-bezier(.2,1.25,.4,1) both;transform-origin:0 100%}
 html:not(#_):not(#__) .b.me.nwm,html:not(#_):not(#_) .cr.mine .nwm{transform-origin:100% 100%}
@@ -6135,7 +6135,7 @@ html.apf :is(#_,*) .srv,html.apf :is(#_,*) .sheet,html.apf :is(#_,*) .sheet>div{
 html.apf .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 66px}
 
 /* аватарка в профиле: при вытягивании не улетает, зелёная точка не раздувается */
-.avw.pl .avo::after,.avw.avx .avo::after{display:none!important}
+.avw.avpl .avo::after,.avw.avx .avo::after{display:none!important}
 /* МАХ-переходы между экранами: вперёд — влёт справа, назад — мягкий возврат, вкладки — всплытие */
 html:not(#_):not(#__) #app{overflow-x:clip}
 html:not(#_):not(#__) #app.dnr>*,html:not(#_):not(#__) #app.dnl>*{animation:none!important}
