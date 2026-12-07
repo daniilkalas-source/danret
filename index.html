@@ -8,7 +8,6 @@
 
  /* 1) Наблюдатели DOM: десятки сканов на каждое изменение -> один пакетный вызов раз в ~90мс (записи не теряются) */
  var NM=window.MutationObserver;
- /* очередь: ~20 «сканеров» страницы идут по одному, с паузой на отрисовку (без зависаний на 1-2 сек) */
  var Q=[],qOn=0;
  function pump(){qOn=0;var t0=performance.now();while(Q.length&&performance.now()-t0<6){var f=Q.shift();try{f()}catch(e){console.error(e)}}if(Q.length){qOn=1;setTimeout(pump,24)}}
  function pushQ(f){Q.push(f);if(!qOn){qOn=1;setTimeout(pump,0)}}
@@ -922,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.12.0';
+const APP_NAME='0.13.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -2042,8 +2041,8 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{tr
 const avW=()=>Math.min(window.innerWidth,620);
 function avH(n,id,sz,k){return `<div class="avw ${avX[k]?'avx':''}" data-k="${k}" data-b="${sz}" style="display:flex;justify-content:center;cursor:pointer">${av(n,id,avX[k]?avW():sz)}</div>`}
 function pullAva(root){const sc=root.querySelector('.main');if(!sc)return;root.querySelectorAll('.avw').forEach(w=>{
- const k=w.dataset.k,b=+w.dataset.b,a=w.firstElementChild;if(!a)return;
- const put=(sz,r,an)=>{w.classList.toggle('an',!!an);a.style.width=a.style.height=sz+'px';a.style.fontSize=sz*.4+'px';a.style.borderRadius=r+'%'},
+ const k=w.dataset.k,b=+w.dataset.b,a=w.querySelector('.av')||w.firstElementChild;if(!a)return;
+ const put=(sz,r,an)=>{w.classList.toggle('pl',sz>b+2);w.classList.toggle('an',!!an);a.style.width=a.style.height=sz+'px';a.style.fontSize=sz*.4+'px';a.style.borderRadius=r+'%'},
   open=()=>{avX[k]=1;w.classList.add('avx');put(avW(),0,1)},shut=()=>{avX[k]=0;w.classList.remove('avx');put(b,50,1)};
  let y0=null,p=0,dr=0;
  w.onclick=()=>avX[k]?shut():open();
@@ -6134,11 +6133,33 @@ html.apf :is(#_,*) .ubd,html.apf :is(#_,*) .tyb i{animation:none!important}
 html.apf :is(#_,*) .msgs .b,html.apf :is(#_,*) .row{will-change:auto!important}
 html.apf :is(#_,*) .srv,html.apf :is(#_,*) .sheet,html.apf :is(#_,*) .sheet>div{animation-duration:.14s!important}
 html.apf .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 66px}
+
+/* аватарка в профиле: при вытягивании не улетает, зелёная точка не раздувается */
+.avw.pl .avo::after,.avw.avx .avo::after{display:none!important}
+/* МАХ-переходы между экранами: вперёд — влёт справа, назад — мягкий возврат, вкладки — всплытие */
+html:not(#_):not(#__) #app{overflow-x:clip}
+html:not(#_):not(#__) #app.dnr>*,html:not(#_):not(#__) #app.dnl>*{animation:none!important}
+html:not(#_):not(#__) #app.mxf>*:not(.tabs){animation:mxFwd .3s cubic-bezier(.22,.9,.28,1) both!important}
+html:not(#_):not(#__) #app.mxb>*:not(.tabs){animation:mxBack .26s cubic-bezier(.22,.9,.28,1) both!important}
+html:not(#_):not(#__) #app.mxt>*:not(.tabs){animation:mxTab .22s ease-out both!important}
+@keyframes mxFwd{from{opacity:0;transform:translate3d(34%,0,0)}to{opacity:1;transform:none}}
+@keyframes mxBack{from{opacity:0;transform:translate3d(-14%,0,0)}to{opacity:1;transform:none}}
+@keyframes mxTab{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#app>*{animation:none!important}}
 </style>
 <script id="dn-max-js">
 (function(){
 var D=document,B=D.body,RM=false,seen=new Map(),lastList=0,q=0;
 try{RM=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+/* переходы: считаем экран ДО и ПОСЛЕ записи в #app, синхронно — без мигания */
+var app=D.getElementById('app'),desc=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+function sk(){return app.querySelector(':scope>.msgs')?'c':app.querySelector(':scope>.aw')?'a':app.querySelector('.phd')?'p':app.querySelector('.clist')?'l':'o'}
+if(app&&desc&&desc.set){try{Object.defineProperty(app,'innerHTML',{configurable:true,get:function(){return desc.get.call(this)},set:function(v){
+ var a=sk();desc.set.call(this,v);var b=sk();
+ if(a!==b&&!RM&&a!=='o'&&b!=='o'&&a!=='a'&&b!=='a'){var c=b==='c'?'mxf':a==='c'?'mxb':'mxt';
+  app.classList.remove('mxf','mxb','mxt');void app.offsetWidth;app.classList.add(c);clearTimeout(app._mx);app._mx=setTimeout(function(){app.classList.remove('mxf','mxb','mxt')},420)}
+}})}catch(e){}}
+
 function tick(){
  q=0;var now=Date.now(),l=D.querySelector('.clist');
  if(!l){if(seen.size&&now-lastList>700)seen.clear();return}
