@@ -2,7 +2,7 @@
 /* ===== ANDROID PERF v1: включается только на Android (или ?lite=1). iOS/ПК не затрагиваются ===== */
 (function(){
  var ua=navigator.userAgent||'',on=false;
- try{on=/Android/i.test(ua)||/[?&]lite=1/.test(location.search)||localStorage.dn_lite==='1';if(/[?&]lite=0/.test(location.search))on=false}catch(e){on=/Android/i.test(ua)}
+ try{on=/Android/i.test(ua)||/[?&]lite=1/.test(location.search)||localStorage.dn_lite==='1';if(/[?&]lite=0/.test(location.search)||localStorage.dn_lite==='0')on=false}catch(e){on=/Android/i.test(ua)}
  if(!on){window.winM=function(a){return a};return}
  window.__apf=1;document.documentElement.classList.add('apf');
 
@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.14.0';
+const APP_NAME='0.15.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6069,74 +6069,84 @@ document.addEventListener('scroll',function(){if(!t)h.classList.add('dnscr');cle
 .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 64px}
 </style>
 <style id="dn-max">
-/* ===== 0.12.0 «MAX-стиль»: плоский тёмный/светлый интерфейс, синий акцент, быстрые «пружинные» анимации ===== */
-:root:not(#_):not(#__){--bg:#0e0f12;--sf:#1b1c22;--tx:#f2f3f5;--mu:#8c8f9a;--ln:rgba(255,255,255,.07);--ac:#2f7bff;--me:#2f7bff;
- --mxbg:#0e0f12;--mxbar:#13141a;--mxsf:#1b1c22;--mxin:#202127;--mxpress:rgba(255,255,255,.06);--mxln:rgba(255,255,255,.07);--mxmu:#8c8f9a;--mxtx:#f2f3f5}
-:root[data-theme=light]:not(#_):not(#__){--bg:#fff;--sf:#f1f2f5;--tx:#0d0e11;--mu:#7d818c;--ln:rgba(0,0,0,.07);
- --mxbg:#fff;--mxbar:#fff;--mxsf:#f1f2f5;--mxin:#eef0f4;--mxpress:rgba(0,0,0,.05);--mxln:rgba(0,0,0,.07);--mxmu:#7d818c;--mxtx:#0d0e11}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]):not(#_):not(#__){--bg:#fff;--sf:#f1f2f5;--tx:#0d0e11;--mu:#7d818c;--ln:rgba(0,0,0,.07);
- --mxbg:#fff;--mxbar:#fff;--mxsf:#f1f2f5;--mxin:#eef0f4;--mxpress:rgba(0,0,0,.05);--mxln:rgba(0,0,0,.07);--mxmu:#7d818c;--mxtx:#0d0e11}}
+/* ===== 0.15.0 «TELEGRAM-стиль»: чёрные страницы с карточками, синий акцент, плашка-шапка чата ===== */
+:root:not(#_):not(#__){--ac:#3ba2dd;--bg:#171717;--sf:#1e1e1f;--tx:#fff;--mu:#8d9199;--ln:rgba(255,255,255,.07);
+ --mxbg:#171717;--mxpage:#000;--mxcard:#171717;--mxbar:#202020;--mxsf:#262626;--mxin:#212d3a;--mxme:#2b5278;--mxpress:rgba(255,255,255,.06);--mxln:rgba(255,255,255,.07);--mxmu:#8d9199;--mxtx:#fff;--tsz:1;--brd:18px}
+:root[data-theme=light]:not(#_):not(#__){--bg:#fff;--sf:#fff;--tx:#0d0e11;--mu:#7d818c;--ln:rgba(0,0,0,.07);
+ --mxbg:#fff;--mxpage:#f0f1f5;--mxcard:#fff;--mxbar:#fff;--mxsf:#f1f1f4;--mxin:#fff;--mxme:#3ba2dd;--mxpress:rgba(0,0,0,.05);--mxln:rgba(0,0,0,.07);--mxmu:#7d818c;--mxtx:#0d0e11}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]):not(#_):not(#__){--bg:#fff;--sf:#fff;--tx:#0d0e11;--mu:#7d818c;--ln:rgba(0,0,0,.07);
+ --mxbg:#fff;--mxpage:#f0f1f5;--mxcard:#fff;--mxbar:#fff;--mxsf:#f1f1f4;--mxin:#fff;--mxme:#3ba2dd;--mxpress:rgba(0,0,0,.05);--mxln:rgba(0,0,0,.07);--mxmu:#7d818c;--mxtx:#0d0e11}}
 html:not(#_):not(#__) body,html:not(#_):not(#__) #app{background:var(--mxbg)!important;color:var(--mxtx)}
 html:not(#_):not(#__) body::before,html:not(#_):not(#__) body::after,html:not(#_):not(#__) #app::before{display:none!important}
-/* шапка: заголовок слева, плоская */
-html:not(#_):not(#__) .top{background:var(--mxbg)!important;border:0!important;box-shadow:none!important;justify-content:flex-start;padding:10px 14px 6px;gap:8px}
-html:not(#_):not(#__) .top .t{flex:1;text-align:left!important;font-size:24px;font-weight:700;letter-spacing:-.2px}
-html:not(#_):not(#__) .cmv .top .t,html:not(#_):not(#__) .msgs ~ .top .t{font-size:17px}
+/* страницы (профиль, группа, настройки): чёрный фон + карточки, как в Telegram */
+html:not(#_):not(#__) #app:has(.phd),html:not(#_):not(#__) #app:has(.phd) .main{background:var(--mxpage)!important}
+html:not(#_):not(#__) .sheet.pg>div{background:var(--mxpage)!important}
+html:not(#_):not(#__) .grp{background:var(--mxcard)!important;border:0!important;border-radius:14px!important;box-shadow:none!important;overflow:hidden}
+html:not(#_):not(#__) .grp .row,html:not(#_):not(#__) .grp .fld,html:not(#_):not(#__) .grp .sr{background:transparent!important}
+html:not(#_):not(#__) .lbl{color:var(--ac);font-weight:600;font-size:14px;padding:14px 18px 6px}
+/* шапка */
+html:not(#_):not(#__) .top{background:var(--mxbg)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:flex-start;padding:10px 14px 6px;gap:8px}
+html:not(#_):not(#__) .phd>.top,html:not(#_):not(#__) .pf .top,html:not(#_):not(#__) .sheet.pg .phd>.top{background:transparent!important}
+html:not(#_):not(#__) .top .t{flex:1;text-align:left!important;font-size:22px;font-weight:700}
 html:not(#_):not(#__) .ib{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mxtx)}
-html:not(#_):not(#__) #nw{background:var(--ac)!important;color:#fff!important;width:38px;height:38px;border-radius:50%}
-/* поиск и истории */
-html:not(#_):not(#__) .srch{background:var(--mxsf)!important;border:0!important;border-radius:14px!important;height:40px;margin:2px 14px 8px!important;color:var(--mxmu)!important;box-shadow:none!important}
-html:not(#_):not(#__) .stc .ring{background:conic-gradient(var(--ac),#8fb4ff,var(--ac))!important;box-shadow:none!important}
-/* список чатов: без карточки, без разделителей, как в МАХ */
+html:not(#_):not(#__) #nw{background:transparent!important;color:var(--mxtx)!important}
+/* шапка чата — плашка как в Telegram */
+html:not(#_):not(#__) #app:has(>.msgs)>.top{background:var(--mxcard)!important;border-radius:26px;margin:8px 10px 4px;padding:5px 10px}
+html:not(#_):not(#__) #app:has(>.msgs)>.top .t{font-size:17px;font-weight:600}
+/* поиск, истории, чипы папок */
+html:not(#_):not(#__) .srch{background:var(--mxsf)!important;border:0!important;border-radius:22px!important;height:42px;margin:2px 14px 8px!important;color:var(--mxmu)!important;box-shadow:none!important}
+html:not(#_):not(#__) .stc .ring{background:conic-gradient(var(--ac),#6ad1a0,var(--ac))!important;box-shadow:none!important}
+html:not(#_):not(#__) .dnf{border:0!important;padding:4px 14px 8px;gap:6px}
+html:not(#_):not(#__) .dnf .chip{background:transparent!important;border:0!important;color:var(--mxmu);font-weight:600;border-radius:16px}
+html:not(#_):not(#__) .dnf .chip.on{background:color-mix(in srgb,var(--ac) 18%,transparent)!important;color:var(--ac)!important}
+/* список чатов */
 html:not(#_):not(#__) .clist{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
-html:not(#_):not(#__) .clist>.row{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 16px!important;min-height:66px;gap:12px;transition:background-color .14s ease}
+html:not(#_):not(#__) .clist>.row{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 14px!important;min-height:68px;gap:12px;transition:background-color .14s ease}
 html:not(#_):not(#__) .clist>.row:active{background:var(--mxpress)!important}
-html:not(#_):not(#__) .clist>.row .av{width:52px;height:52px;font-size:21px;flex:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+html:not(#_):not(#__) .clist>.row .av{width:54px;height:54px;font-size:21px;flex:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 html:not(#_):not(#__) .clist>.row:active .av{transform:scale(.93)}
 html:not(#_):not(#__) .row .nm{font-size:16px;font-weight:600;color:var(--mxtx)}
-html:not(#_):not(#__) .row .sub{color:var(--mxmu);font-size:14px}
+html:not(#_):not(#__) .row .sub{color:var(--mxmu);font-size:15px}
 html:not(#_):not(#__) .ubd{background:var(--ac)!important;color:#fff!important;min-width:22px;height:22px;line-height:22px;padding:0 7px;border-radius:11px;font-size:12px;font-weight:600;box-shadow:none!important;animation:none}
-html:not(#_):not(#__) .ubd.mu{background:#565963!important}
+html:not(#_):not(#__) .ubd.mu{background:#5c5c5e!important}
 html:not(#_):not(#__) .dtk{color:var(--ac)}
-/* нижняя панель: плоская, на всю ширину, пять... в МАХ — иконки + подписи, активная синяя */
-html:not(#_):not(#__) .tabs{left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;width:100%!important;max-width:none!important;border-radius:0!important;
- padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))!important;background:var(--mxbar)!important;border:0!important;border-top:1px solid var(--mxln)!important;box-shadow:none!important;gap:0!important;position:fixed}
+html:not(#_):not(#__) .av,html:not(#_):not(#__) .avo .av{box-shadow:none!important}
+/* нижняя панель */
+html:not(#_):not(#__) .tabs{left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;width:100%!important;max-width:none!important;border-radius:0!important;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))!important;background:var(--mxbar)!important;border:0!important;box-shadow:none!important;gap:0!important;position:fixed}
 html:not(#_):not(#__) .tabs .tb{display:flex;width:100%;position:relative;z-index:1}
 html:not(#_):not(#__) .tabs .tb button{flex:1;background:none!important;border:0!important;box-shadow:none!important;color:var(--mxmu)!important;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:4px 0;transition:color .18s ease}
 html:not(#_):not(#__) .tabs .tb button.on{color:var(--ac)!important}
 html:not(#_):not(#__) .tabs .tb button svg{width:26px;height:26px}
-html:not(#_):not(#__) .tabs .tb button:active svg,html:not(#_):not(#__) .tabs .tb button:active .tav{transform:scale(.86)}
 html:not(#_):not(#__) .tabs .tb button svg,html:not(#_):not(#__) .tabs .tb button .tav{transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
-html:not(#_):not(#__) .tabs .tp{position:absolute;top:0;left:0;width:50%;height:3px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;transition:transform .34s cubic-bezier(.3,1.35,.4,1)!important;z-index:2}
-html:not(#_):not(#__) .tabs .tp::after{content:"";display:block;width:30px;height:3px;margin:0 auto;border-radius:0 0 3px 3px;background:var(--ac)}
+html:not(#_):not(#__) .tabs .tb button:active svg,html:not(#_):not(#__) .tabs .tb button:active .tav{transform:scale(.86)}
+html:not(#_):not(#__) .tabs .tp{position:absolute;top:0;left:0;width:50%;height:100%;background:none!important;border:0!important;box-shadow:none!important;transition:transform .34s cubic-bezier(.3,1.35,.4,1)!important;z-index:0;pointer-events:none}
+html:not(#_):not(#__) .tabs .tp::after{content:"";display:block;width:62px;height:30px;margin:6px auto 0;border-radius:16px;background:color-mix(in srgb,var(--ac) 20%,transparent)}
 html:not(#_):not(#__) .main{padding-bottom:84px!important}
-/* чат: плоские пузыри, синие исходящие */
-html:not(#_):not(#__) .b:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)){background:var(--mxin)!important;color:var(--mxtx)!important;border-radius:18px;border-bottom-left-radius:6px;box-shadow:none!important}
-html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)){background:var(--ac)!important;color:#fff!important;border-radius:18px;border-bottom-right-radius:6px}
-html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)) i,html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)) small{color:rgba(255,255,255,.78)!important}
+/* плитки действий в группе/канале/профиле, как в Telegram */
+html:not(#_):not(#__) .acts{gap:8px;padding:0 14px}
+html:not(#_):not(#__) .acts button{background:var(--mxcard)!important;border:0!important;border-radius:14px!important;color:var(--mxtx)!important;box-shadow:none!important;min-height:62px;font-size:12px;font-weight:600}
+html:not(#_):not(#__) .acts button b{color:var(--mxtx)!important;background:transparent!important}
+html:not(#_):not(#__) .seg{background:var(--mxcard)!important;border:0!important;border-radius:20px!important;padding:3px}
+html:not(#_):not(#__) .seg button{background:transparent!important;border:0!important;color:var(--mxmu)!important;font-weight:600;border-radius:16px}
+html:not(#_):not(#__) .seg button.on{background:color-mix(in srgb,var(--ac) 20%,transparent)!important;color:var(--ac)!important;box-shadow:none!important}
+html:not(#_):not(#__) .pill{background:var(--mxcard)!important;color:var(--mxtx)!important;border:0!important}
+/* чат */
+html:not(#_):not(#__) .msgs .b:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)){background:var(--mxin)!important;color:var(--mxtx)!important;border-radius:var(--brd);border-bottom-left-radius:6px;box-shadow:none!important;font-size:calc(16px*var(--tsz))}
+html:not(#_):not(#__) .msgs .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)){background:var(--mxme)!important;color:#fff!important;border-radius:var(--brd);border-bottom-right-radius:6px}
+html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)) i,html:not(#_):not(#__) .b.me:not(.gft):not(.cv):not(:has(.emo,.stkm,.pem.big)) small{color:rgba(255,255,255,.72)!important}
 html:not(#_):not(#__) .b i{color:var(--mxmu)}
 html:not(#_):not(#__) .nwm{animation:mxPop .26s cubic-bezier(.2,1.25,.4,1) both;transform-origin:0 100%}
-html:not(#_):not(#__) .b.me.nwm,html:not(#_):not(#_) .cr.mine .nwm{transform-origin:100% 100%}
+html:not(#_):not(#__) .b.me.nwm{transform-origin:100% 100%}
 @keyframes mxPop{from{opacity:0;transform:translate3d(0,10px,0) scale(.9)}to{opacity:1;transform:none}}
-/* поле ввода */
-html:not(#_):not(#__) .send{background:var(--mxbg)!important;border:0!important;box-shadow:none!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;gap:8px;align-items:flex-end}
-html:not(#_):not(#__) .send textarea,html:not(#_):not(#__) .send input{background:var(--mxsf)!important;border:0!important;border-radius:22px!important;color:var(--mxtx)!important;padding:11px 16px!important;box-shadow:none!important}
-html:not(#_):not(#__) .send .btn,html:not(#_):not(#__) #sd{background:var(--ac)!important;color:#fff!important;border:0!important;border-radius:50%!important;width:42px;height:42px;padding:0!important;box-shadow:none!important;transition:transform .2s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+html:not(#_):not(#__) .send{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;gap:8px;align-items:flex-end}
+html:not(#_):not(#__) .send textarea,html:not(#_):not(#__) .send input{background:var(--mxcard)!important;border:0!important;border-radius:24px!important;color:var(--mxtx)!important;padding:12px 16px!important;box-shadow:none!important}
+html:not(#_):not(#__) .send .btn,html:not(#_):not(#__) #sd{background:var(--ac)!important;color:#fff!important;border:0!important;border-radius:50%!important;width:46px;height:46px;padding:0!important;box-shadow:none!important;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
 html:not(#_):not(#__) #sd:active{transform:scale(.88)}
-html:not(#_):not(#__) .av,html:not(#_):not(#__) .avo .av{box-shadow:none!important}
-/* первый показ чатов: быстрая волна (один раз на чат) */
 .mx-in{animation:mxRow .38s cubic-bezier(.2,.9,.25,1.05) both}
 @keyframes mxRow{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.mx-in,.nwm{animation:none!important}}
-/* скорость на слабом Android */
-html.apf :is(#_,*) .ubd,html.apf :is(#_,*) .tyb i{animation:none!important}
-html.apf :is(#_,*) .msgs .b,html.apf :is(#_,*) .row{will-change:auto!important}
-html.apf :is(#_,*) .srv,html.apf :is(#_,*) .sheet,html.apf :is(#_,*) .sheet>div{animation-duration:.14s!important}
-html.apf .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 66px}
-
-/* аватарка в профиле: при вытягивании не улетает, зелёная точка не раздувается */
+/* аватарка при вытягивании не улетает */
 .avw.avpl .avo::after,.avw.avx .avo::after{display:none!important}
-/* МАХ-переходы между экранами: вперёд — влёт справа, назад — мягкий возврат, вкладки — всплытие */
+/* переходы между экранами */
 html:not(#_):not(#__) #app{overflow-x:clip}
 html:not(#_):not(#__) #app.dnr>*,html:not(#_):not(#__) #app.dnl>*{animation:none!important}
 html:not(#_):not(#__) #app.mxf>*:not(.tabs){animation:mxFwd .3s cubic-bezier(.22,.9,.28,1) both!important}
@@ -6145,7 +6155,14 @@ html:not(#_):not(#__) #app.mxt>*:not(.tabs){animation:mxTab .22s ease-out both!i
 @keyframes mxFwd{from{opacity:0;transform:translate3d(34%,0,0)}to{opacity:1;transform:none}}
 @keyframes mxBack{from{opacity:0;transform:translate3d(-14%,0,0)}to{opacity:1;transform:none}}
 @keyframes mxTab{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#app>*{animation:none!important}}
+/* настройки: свои переключатели */
+html.dnoa *,html.dnoa *::before,html.dnoa *::after{animation-duration:.001s!important;transition-duration:.001s!important}
+@media(prefers-reduced-motion:reduce){.mx-in,.nwm,#app>*{animation:none!important}}
+/* скорость на слабом Android */
+html.apf :is(#_,*) .ubd,html.apf :is(#_,*) .tyb i{animation:none!important}
+html.apf :is(#_,*) .msgs .b,html.apf :is(#_,*) .row{will-change:auto!important}
+html.apf :is(#_,*) .srv,html.apf :is(#_,*) .sheet,html.apf :is(#_,*) .sheet>div{animation-duration:.14s!important}
+html.apf .clist>.row{content-visibility:auto;contain-intrinsic-size:auto 68px}
 </style>
 <script id="dn-max-js">
 (function(){
@@ -6179,6 +6196,7 @@ D.addEventListener('pointerdown',function(e){
 },{passive:true});
 })();
 </script>
+
 <style id="dn-bolts-css">
 .bx9{padding-bottom:36px}
 .bxh{text-align:center;padding:4px 10px 14px}.bxh svg{display:block;margin:0 auto}
@@ -6280,6 +6298,60 @@ W.dnBoltsPage=function(){
  w.querySelector('#bxs').onclick=stats;
  draw();loadPast(draw)
 };
+})();
+</script>
+<script id="dn-tg-set">
+(function(){
+var D=document,H=D.documentElement;
+function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function st(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function apply(){
+ var tz=+g('dn_tsz')||100,br=+g('dn_brd')||18;
+ H.style.setProperty('--tsz',tz/100);H.style.setProperty('--brd',br+'px');
+ H.classList.toggle('dnoa',g('dn_noanim')==='1')
+}
+apply();
+function ic(bg,p){return '<span class="dic" style="background:'+bg+'"><svg class="i" viewBox="0 0 24 24">'+p+'</svg></span>'}
+function row(id,bg,p,t,v){return '<div class="row k" id="'+id+'">'+ic(bg,p)+'<div class="col nm">'+t+'</div><span class="sub">'+(v||'')+' ›</span></div>'}
+function sw(id,on,t,d){return '<div class="row"><div class="col">'+t+(d?'<div class="sub" style="font-size:13px;margin-top:2px">'+d+'</div>':'')+'</div><button class="sw '+(on?'on':'')+'" id="'+id+'"></button></div>'}
+function tst(t){try{toast(t)}catch(e){}}
+/* Настройки чатов */
+function chatSet(){
+ var tz=+g('dn_tsz')||100,br=+g('dn_brd')||18;
+ var w=pgs(hp('Настройки чатов')+'<div class="lbl">Размер текста</div><div class="grp" style="padding:16px"><div class="msgs" style="padding:0;margin-bottom:14px;overflow:visible;display:block"><div class="b" id="cp1" style="display:inline-block;max-width:80%">Привет! Как дела?<i>12:00</i></div><div style="text-align:right;margin-top:6px"><div class="b me" id="cp2" style="display:inline-block;max-width:80%">Отлично, спасибо!<i>12:01</i></div></div></div><input type="range" id="tsz" min="85" max="130" step="5" value="'+tz+'" style="width:100%"><div class="sub" id="tszv" style="text-align:center;margin-top:4px">'+tz+'%</div></div><div class="lbl">Скругление сообщений</div><div class="grp" style="padding:10px"><div class="seg" id="brs">'+[['10','Меньше'],['18','Обычное'],['24','Больше']].map(function(x){return '<button data-v="'+x[0]+'" class="'+(String(br)===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>');
+ w.querySelector('#tsz').oninput=function(){var v=+this.value;st('dn_tsz',v);apply();w.querySelector('#tszv').textContent=v+'%'};
+ w.querySelector('#brs').onclick=function(e){var b=e.target.closest('button');if(!b)return;st('dn_brd',b.dataset.v);apply();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})}
+}
+/* Данные и память */
+function dataSet(){
+ var w=pgs(hp('Данные и память')+'<div class="lbl">Память приложения</div><div class="grp"><div class="row"><div class="col">Занято на устройстве</div><span class="sub" id="dmu">…</span></div></div><div class="grp"><div class="row k" id="dmc"><div class="col nm" style="color:#ff6259">Очистить кэш</div></div></div><div class="sub" style="padding:0 18px;font-size:13px">Удаляет временные файлы приложения. Чаты, сообщения и аккаунт не затрагиваются.</div>');
+ try{navigator.storage.estimate().then(function(e){w.querySelector('#dmu').textContent=((e.usage||0)/1048576).toFixed(1)+' МБ'})}catch(e){w.querySelector('#dmu').textContent='—'}
+ w.querySelector('#dmc').onclick=function(){
+  var p=[];try{p.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}))}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  Promise.all(p).then(function(){tst('Кэш очищен');try{navigator.storage.estimate().then(function(e){w.querySelector('#dmu').textContent=((e.usage||0)/1048576).toFixed(1)+' МБ'})}catch(x){}}).catch(function(){tst('Кэш очищен')})
+ }
+}
+/* Энергосбережение */
+function powSet(){
+ var lite=H.classList.contains('apf'),na=g('dn_noanim')==='1';
+ var w=pgs(hp('Энергосбережение')+'<div class="grp">'+sw('pl1',lite,'Режим скорости','Лёгкие эффекты и быстрые переходы — меньше лагов на слабых телефонах')+sw('pl2',na,'Отключить анимации','Все переходы и эффекты мгновенные')+'</div><div class="sub" style="padding:0 18px;font-size:13px">Режим скорости применяется после перезапуска страницы.</div>');
+ w.querySelector('#pl1').onclick=function(){var on=!this.classList.contains('on');this.classList.toggle('on',on);st('dn_lite',on?'1':'0');tst('Перезапуск…');setTimeout(function(){location.reload()},700)};
+ w.querySelector('#pl2').onclick=function(){var on=!this.classList.contains('on');this.classList.toggle('on',on);st('dn_noanim',on?'1':'0');apply()}
+}
+/* пункты в профиле — после первой группы настроек */
+var q=0;
+function hub(){
+ q=0;var A=D.getElementById('app');if(!A)return;
+ var th=A.querySelector('#s_th');if(!th||A.querySelector('.tg9'))return;
+ var grp=th.closest('.grp');if(!grp)return;
+ var d=D.createElement('div');d.className='grp tg9';
+ d.innerHTML=row('t_ch','#3b9eea','<path d="M4 5h16v11H9l-5 4z"/>','Настройки чатов')+row('t_dm','#34c759','<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>','Данные и память')+row('t_pw','#ff9f0a','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>','Энергосбережение');
+ grp.insertAdjacentElement('afterend',d);
+ d.querySelector('#t_ch').onclick=chatSet;d.querySelector('#t_dm').onclick=dataSet;d.querySelector('#t_pw').onclick=powSet
+}
+new MutationObserver(function(){if(!q)q=requestAnimationFrame(hub)}).observe(D.body,{childList:true,subtree:true});
+hub()
 })();
 </script>
 </body></html>
