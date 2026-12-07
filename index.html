@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.15.0';
+const APP_NAME='0.16.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6352,6 +6352,195 @@ function hub(){
 }
 new MutationObserver(function(){if(!q)q=requestAnimationFrame(hub)}).observe(D.body,{childList:true,subtree:true});
 hub()
+})();
+</script>
+<style id="tgc">
+/* ===== Danret 0.16.0: вид как у Telegram (список чатов, нижнее меню, профиль, контакты) ===== */
+html body #app .top.tgh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 4px 18px;font-size:22px}
+.tgh .tgt{flex:1;min-width:0;text-align:left;font-weight:700;font-size:22px;display:flex;align-items:center;gap:8px;letter-spacing:0}
+.tgh .tgt .pbd svg,.tgh .tgt .pbd{width:22px;height:22px}
+.tgh .tgst{display:inline-flex;align-items:center;cursor:pointer;color:var(--ac)}
+.tgh .tgst svg{width:22px;height:22px}
+html body #app .tgh .ib{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--tx);width:38px;height:38px}
+.tgh .ib svg{width:22px;height:22px}
+.tgp .stp{padding:6px 12px 10px;gap:10px}
+.tgp .stc{width:66px}
+.tgp .stc .sub{font-size:12px;color:var(--tx);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .tgp .stc .ring{padding:2.5px!important;background:conic-gradient(#3ddc97,#2aa7ff,#3ddc97)!important;box-shadow:none!important}
+html body .tgp .stc .ring.seen{background:#55555c!important}
+.tgp .stc .ring .av,.tgp .stc>.av{width:52px!important;height:52px!important;border:2px solid var(--bg)}
+html body .tgp .srch{display:flex!important;align-items:center;gap:10px;margin:2px 14px 8px;padding:11px 16px;border-radius:24px;background:var(--sf);border:0;box-shadow:none;font-size:16px;color:var(--mu)}
+.tgp .srch svg{width:20px;height:20px;flex:none}
+.tgf{display:flex;gap:2px;margin:0 14px 6px;padding:4px;border-radius:26px;background:var(--sf);overflow-x:auto;scrollbar-width:none}
+.tgf::-webkit-scrollbar{display:none}
+.tgf button{flex:none;border:0;background:none;color:var(--mu);padding:8px 16px;border-radius:22px;font-size:14px;font-weight:600;white-space:nowrap}
+.tgf button.on{color:var(--ac);background:rgba(110,120,255,.2)}
+.tgp .row{padding:8px 16px;gap:12px}
+.tgp .row>.av,.tgp .row>img.av,.tgp .row>div.av{width:52px!important;height:52px!important}
+.tgp .row .nm{font-size:16px;font-weight:600}
+.tgp .row .sub{font-size:14px}
+.tgp .sub{font-size:13px}
+.tgfab{position:fixed;right:16px;bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 86px);width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.tgfab svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body #app .tabs.tg4{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 8px)!important;width:calc(100% - 36px)!important;max-width:400px!important;margin:0!important;padding:5px!important;gap:0!important;display:flex!important;border-radius:32px!important;z-index:5}
+html body #app .tabs.tg4 button{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;padding:7px 2px 6px!important;font-size:11px!important;font-weight:600!important;line-height:1!important;border-radius:26px!important;background:none!important;color:var(--tx)!important;border:0}
+html body #app .tabs.tg4 button.on{color:var(--ac)!important;background:rgba(110,120,255,.18)!important}
+html body #app .tabs.tg4 button svg,html body #app .tabs.tg4 .tav{width:23px!important;height:23px!important;font-size:11px!important}
+.tgp .grp{margin:10px 14px;border-radius:14px}
+.tgp .grp .row{padding:9px 14px}
+.tgp .grp .row .nm{font-size:15px;font-weight:500}
+.tgp .grp .row .sub{font-size:12.5px}
+.tgp .dic{width:30px;height:30px;border-radius:8px}
+.tgp .dic svg{width:18px;height:18px}
+.tgp .phd h2{font-size:20px!important}
+.tgp .phd .pad{padding:0 20px 14px!important}
+.tgp .phd .avw .av{width:84px!important;height:84px!important;font-size:30px}
+.tgpf{padding:18px 16px 14px;text-align:center;color:#fff}
+.tgpf .av{width:96px!important;height:96px!important;margin:0 auto;font-size:34px}
+.tgpf h2{margin:10px 0 2px;font-size:20px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px}
+.tgpf .on2{font-size:13px;opacity:.85}
+.tgpb{display:flex;gap:8px;margin:14px 0 0}
+.tgpb button{flex:1;border:0;border-radius:14px;background:rgba(0,0,0,.25);color:#fff;padding:10px 4px 8px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tgpb svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tgpc{margin:12px 14px;border-radius:14px;background:var(--sf);overflow:hidden}
+.tgpc div{padding:10px 16px}
+.tgpc div+div{border-top:1px solid var(--ln)}
+.tgpc b{display:block;font-weight:500;font-size:15px;word-break:break-word}
+.tgpc span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px}
+.tgq{margin:4px 14px 8px;width:calc(100% - 28px)}
+.tgl{padding:6px 18px 2px;font-size:12.5px;font-weight:700;color:var(--ac)}
+</style>
+<script id="tgc-js">
+(function(){
+ var D=document;
+ var K=['chats','contacts','set','prof'],LB=['Чаты','Контакты','Настройки','Профиль'];
+ var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
+ var IC={
+  chats:S('<path d="M4 5.5h13a2 2 0 012 2V14a2 2 0 01-2 2H10l-4 3.5V16H4a2 2 0 01-2-2V7.5a2 2 0 012-2z" transform="translate(1 0)"/><path d="M21.5 9.5v7a2 2 0 01-2 2H19v2.5l-2.6-2.5"/>'),
+  contacts:S('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>'),
+  set:S('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5l1.6 2.3 2.8-.5.9 2.7 2.6 1.2-.7 2.8 1.8 2.2-1.8 2.2.7 2.8-2.6 1.2-.9 2.7-2.8-.5L12 21.5l-1.6-2.3-2.8.5-.9-2.7-2.6-1.2.7-2.8L2.9 12l1.8-2.2-.7-2.8 2.6-1.2.9-2.7 2.8.5z"/>')
+ };
+ var DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+ var SRCH='<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+ var esc=function(x){return typeof E==='function'?E(x):String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+
+ /* ---- нижнее меню: Чаты · Контакты · Настройки · Профиль ---- */
+ tabbar=function(){
+  var o=A.querySelector('.tabs');if(o)o.remove();
+  var av=me&&me.ph?'<img class="tav" src="'+me.ph+'">':'<div class="tav tavi">'+esc(((me&&me.name)||'?')[0].toUpperCase())+'</div>';
+  var n=D.createElement('div');n.className='tabs tg4';
+  n.innerHTML=K.map(function(k,i){return '<button data-t="'+k+'" class="'+(tab===k?'on':'')+'">'+(k==='prof'?av:IC[k])+'<span>'+LB[i]+'</span></button>'}).join('');
+  A.appendChild(n);
+ };
+
+ function premOn(){try{return me&&me.prem>Date.now()}catch(e){return false}}
+ function statusHtml(){
+  var p='';try{p=window.pbd?pbd(uid):''}catch(e){}
+  if(p)return '<span class="tgst" id="tgst">'+p+'</span>';
+  return '<span class="tgst" id="tgst" style="opacity:.55">'+S('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>')+'</span>';
+ }
+ function bindStatus(){
+  var s=$('#tgst');if(!s)return;
+  s.onclick=function(e){e.stopPropagation();if(premOn()&&typeof pePicker==='function')pePicker();else toast('Эмодзи-статус доступен в Premium')};
+ }
+ function header(title,right){
+  return '<div class="top tgh"><div class="tgt"><span>'+title+'</span>'+statusHtml()+'</div>'+right+'</div>';
+ }
+ var dotsBtn='<button class="ib" id="tgdots">'+DOTS+'</button>';
+ function bindDots(){var d=$('#tgdots');if(d)d.onclick=function(){drawer()}}
+
+ /* ---- Контакты ---- */
+ function openDm(t){
+  var c=chats.find(function(c){return c.type==='dm'&&!c.secret&&c.members.includes(t)&&c.members.includes(uid)});
+  if(c)return openChat(c.id);
+  var id=rid(10);
+  cs(id).set({type:'dm',members:[uid,t],owner:uid,created:Date.now(),lastTs:Date.now(),last:''}).then(function(){openChat(id)});
+ }
+ function contacts(){
+  var ids=Array.from(known()).filter(function(i){return i!==uid});
+  ids.sort(function(a,b){return uname(a).localeCompare(uname(b),'ru')});
+  A.innerHTML=header('Контакты',dotsBtn)+'<div class="main tgp" style="padding-bottom:110px"><input class="tgq" id="tgq" placeholder="Поиск контактов" autocomplete="off">'
+   +'<div class="row k" id="tgnew"><span class="dic" style="background:#2b8df0">'+S('<path d="M12 5v14M5 12h14"/>')+'</span><div class="col nm" style="color:var(--ac)">Найти по @username</div></div><div id="tgcl"></div></div>';
+  var draw=function(){
+   var q=($('#tgq').value||'').toLowerCase().trim(),h='',last='';
+   ids.forEach(function(i){
+    var n=uname(i);if(q&&n.toLowerCase().indexOf(q)<0)return;
+    var L=(n[0]||'#').toUpperCase();if(L!==last){last=L;h+='<div class="tgl">'+esc(L)+'</div>'}
+    var u=users[i]||{};
+    h+='<div class="row" data-u="'+i+'">'+av(n,i)+'<div class="col"><div class="nm">'+esc(n)+(window.pbd?pbd(i):'')+'</div><div class="sub">'+(u.username?'@'+esc(u.username):'был(а) недавно')+'</div></div></div>';
+   });
+   $('#tgcl').innerHTML=h||'<div class="sub" style="padding:18px 20px;text-align:center">Контактов пока нет. Найдите человека по точному @username — он появится здесь.</div>';
+   $('#tgcl').querySelectorAll('[data-u]').forEach(function(r){r.onclick=function(){openDm(r.dataset.u)}});
+  };
+  $('#tgq').oninput=draw;draw();
+  $('#tgnew').onclick=function(){newSheet()};
+  tabbar();A.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;ar=false;main()}});
+  bindDots();bindStatus();
+ }
+
+ /* ---- Профиль ---- */
+ function prof(){
+  var bd='';try{if(me.bd)bd=new Date(me.bd).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  var rows='';
+  if(myPh)rows+='<div><b>'+esc(myPh)+'</b><span>Телефон</span></div>';
+  rows+='<div><b>@'+esc(me.username||'')+'</b><span>Имя пользователя</span></div>';
+  if(bd)rows+='<div><b>'+esc(bd)+'</b><span>День рождения</span></div>';
+  if(me.bio)rows+='<div><b>'+esc(me.bio)+'</b><span>О себе</span></div>';
+  var bg='';try{bg=pcBg(uid)||''}catch(e){}
+  A.innerHTML='<div class="main tgp" style="padding-bottom:110px"><div class="tgpf" style="'+bg+(bg?'':'background:var(--sf);color:var(--tx)')+'">'
+   +'<div style="display:flex;justify-content:flex-end;margin-bottom:-6px">'+dotsBtn.replace('class="ib"','class="ib" style="color:#fff!important"')+'</div>'
+   +av(me.name,uid,96)+'<h2><span>'+esc(me.name)+'</span>'+statusHtml()+'</h2><div class="on2">в сети</div>'
+   +'<div class="tgpb"><button id="tgph">'+S('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')+'Выбрать фото</button>'
+   +'<button id="tged">'+S('<path d="M4 20l1-4L16 5l3 3L8 19z"/>')+'Изменить</button>'
+   +'<button id="tgsw">'+S('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>')+'Настройки</button></div></div>'
+   +'<div class="tgpc">'+rows+'</div></div>';
+  tabbar();A.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;ar=false;main()}});
+  $('#tgph').onclick=function(){pickImg(function(id){setU({ph:id})})};
+  $('#tged').onclick=function(){myProfile()};
+  $('#tgsw').onclick=function(){tab='set';main()};
+  bindDots();bindStatus();
+ }
+
+ /* ---- Список чатов и настройки: правим то, что рисует основной main() ---- */
+ function chatsUi(){
+  var tp=A.querySelector('.top'),mn=A.querySelector('.main');if(!tp||!mn)return;
+  tp.className='top tgh';
+  tp.innerHTML='<div class="tgt"><span>Danret</span>'+statusHtml()+'</div>'+dotsBtn;
+  bindDots();bindStatus();
+  mn.classList.add('tgp');
+  var sp=A.querySelector('.sp');if(sp)sp.remove();
+  var st=A.querySelector('.stp'),sb=A.querySelector('.srch'),old=A.querySelector('.sbn');
+  if(old)old.remove();
+  if(st){st.style.display='';mn.prepend(st)}
+  if(sb){sb.innerHTML=SRCH+'<span>Поиск чатов</span>';sb.onclick=function(){openSearch()};if(st)st.after(sb);else mn.prepend(sb)}
+  var f=D.createElement('div');f.className='tgf';
+  f.innerHTML=FLS.map(function(x){return '<button data-f="'+x[0]+'" class="'+(FLT===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
+  (sb||st)?(sb||st).after(f):mn.prepend(f);
+  f.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){FLT=b.dataset.f;main()}});
+  var fab=D.createElement('button');fab.className='tgfab';fab.id='tgfab';
+  fab.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';
+  fab.onclick=function(){newSheet()};A.appendChild(fab);
+ }
+ function setUi(){
+  var mn=A.querySelector('.main');if(mn)mn.classList.add('tgp');
+  var t=A.querySelector('.top .t');if(t)t.textContent='Настройки';
+ }
+
+ var _m=main;
+ main=function(){
+  var t=tab;
+  if(t==='contacts'||t==='prof'){
+   if(!me)return _m.apply(this,arguments);
+   try{(t==='contacts'?contacts:prof)()}catch(e){console.error(e)}
+   return;
+  }
+  var r=_m.apply(this,arguments);
+  try{
+   if(t==='chats'&&!ar&&A.querySelector('.srch')){chatsUi();try{window.__dnSnap=A.innerHTML}catch(e){}}
+   else if(t==='set')setUi();
+  }catch(e){console.error(e)}
+  return r;
+ };
 })();
 </script>
 </body></html>
