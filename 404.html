@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.16.1';
+const APP_NAME='0.16.2';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6409,6 +6409,73 @@ html body #app .tabs.dq4 button svg,html body #app .tabs.dq4 .tav{width:23px!imp
 .dqpc span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px}
 .dqq{margin:4px 14px 8px;width:calc(100% - 28px)}
 .dql{padding:6px 18px 2px;font-size:12.5px;font-weight:700;color:var(--ac)}
+
+/* ===== 0.16.2: размеры как у Telegram (по ширине экрана) + экран настроек ===== */
+html body #app .dqp,html body #app .dqs{--u:calc(min(100vw,412px)/720)}
+html body #app .dqp .row{padding:7px 14px!important;gap:12px!important}
+html body #app .dqp .row>.av,html body #app .dqp .row>img.av,html body #app .dqp .row>div.av{width:46px!important;height:46px!important;font-size:18px!important;flex:none}
+html body #app .dqp .row .nm{font-size:15px!important;font-weight:600!important}
+html body #app .dqp .row .sub{font-size:13px!important}
+html body #app .dqp .srch{font-size:14px!important;padding:10px 16px!important;margin:2px 14px 8px!important}
+.dqf button{font-size:13px!important;padding:7px 14px!important}
+.dqs{padding-bottom:calc(var(--u)*220)!important;background:var(--bg)}
+.dqsh{position:relative;height:calc(var(--u)*410);text-align:center}
+.dqsh .dqq,.dqsh .dqpl{position:absolute;top:calc(var(--u)*68);background:var(--sf);border-radius:calc(var(--u)*40);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.dqsh .dqq{left:calc(var(--u)*22);width:calc(var(--u)*80);height:calc(var(--u)*80);border:0}
+.dqsh .dqpl{right:calc(var(--u)*22);height:calc(var(--u)*80);padding:0 calc(var(--u)*10);gap:calc(var(--u)*4)}
+.dqsh button{background:none;border:0;color:var(--tx);display:flex;align-items:center;justify-content:center;width:calc(var(--u)*72);height:calc(var(--u)*72)}
+.dqsh .dqq{background:var(--sf)}
+.dqsh svg{width:calc(var(--u)*44);height:calc(var(--u)*44);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dqsh .dqpl svg{width:calc(var(--u)*40);height:calc(var(--u)*40)}
+.dqav{position:absolute;left:50%;top:calc(var(--u)*125);transform:translateX(-50%);width:calc(var(--u)*152);height:calc(var(--u)*152)}
+.dqav .av{width:100%!important;height:100%!important;font-size:calc(var(--u)*56)!important}
+.dqav .dqcam{position:absolute;right:calc(var(--u)*-2);bottom:calc(var(--u)*-2);width:calc(var(--u)*52)!important;height:calc(var(--u)*52)!important;border-radius:50%;background:#2a9df4;border:calc(var(--u)*3) solid var(--bg);color:#fff}
+.dqav .dqcam svg{stroke:#fff;width:calc(var(--u)*28);height:calc(var(--u)*28)}
+.dqnm{position:absolute;left:0;right:0;top:calc(var(--u)*292);font-size:calc(var(--u)*38);font-weight:700;display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*8)}
+.dqnm svg{width:calc(var(--u)*34);height:calc(var(--u)*34)}
+.dqph{position:absolute;left:0;right:0;top:calc(var(--u)*342);font-size:calc(var(--u)*24);color:var(--mu)}
+.dqk{margin:0 calc(var(--u)*22) calc(var(--u)*22);border-radius:calc(var(--u)*30);background:var(--sf);overflow:hidden;padding:calc(var(--u)*6) 0}
+.dqk .dqh{padding:calc(var(--u)*22) calc(var(--u)*32) calc(var(--u)*8);font-size:calc(var(--u)*26);font-weight:600;color:#3fa9f5}
+.dqr{display:flex;align-items:center;gap:calc(var(--u)*30);padding:calc(var(--u)*12) calc(var(--u)*30);min-height:calc(var(--u)*85);cursor:pointer}
+.dqr:active{background:rgba(255,255,255,.06)}
+.dqr>div{flex:1;min-width:0}
+.dqr b{display:block;font-weight:400;font-size:calc(var(--u)*30);line-height:1.25}
+.dqr i{display:block;font-style:normal;font-size:calc(var(--u)*24);color:var(--mu);line-height:1.3;margin-top:calc(var(--u)*3)}
+.dqr .dqi{flex:none;width:calc(var(--u)*50);height:calc(var(--u)*50);border-radius:calc(var(--u)*13);display:flex;align-items:center;justify-content:center}
+.dqr .dqi svg{width:calc(var(--u)*30);height:calc(var(--u)*30);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dqr .av{width:calc(var(--u)*50)!important;height:calc(var(--u)*50)!important;font-size:calc(var(--u)*22)!important;flex:none}
+.dqr .dqch{color:var(--mu);font-size:calc(var(--u)*34)}
+.dqr.red b{color:#ff5d5d}
+.dqft{text-align:center;color:var(--mu);font-size:calc(var(--u)*24);line-height:1.5;padding:calc(var(--u)*10) 0}
+
+/* ===== 0.16.3: стекло, закругления, объёмные (3D) иконки и подарки ===== */
+html body{background-image:radial-gradient(circle at 10% 6%,rgba(120,90,255,.30),transparent 46%),radial-gradient(circle at 95% 62%,rgba(30,165,255,.22),transparent 46%),radial-gradient(circle at 30% 100%,rgba(255,90,170,.14),transparent 44%);background-attachment:fixed;background-repeat:no-repeat}
+html body #app .dqs{background:transparent!important}
+html:not(.lt) .tabs.dq4,html:not(.lt) .dqk,html:not(.lt) .dqpl,html:not(.lt) .dqq,html:not(.lt) .dqf,html:not(.lt) .dqp .srch,html:not(.lt) .dqh2 .ib{background:rgba(255,255,255,.075)!important;backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);border:1px solid rgba(255,255,255,.13)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.35)}
+html:not(.lt) .tabs.dq4{background:rgba(34,34,46,.55)!important;border-radius:34px!important}
+html:not(.lt) .tabs.dq4 button.on{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.25)}
+html.lt .tabs.dq4,html.lt .dqk,html.lt .dqf,html.lt .dqp .srch{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 8px 24px rgba(80,60,160,.15)}
+.dqk{border-radius:26px!important}.dqf{border-radius:28px!important}.dqp .srch{border-radius:26px!important}
+html:not(.lt) .sheet>div,html:not(.lt) .dp,html:not(.lt) .chh,html:not(.lt) .pl2,html:not(.lt) .em2,html:not(.lt) .dc{background:rgba(26,26,38,.66)!important;backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7);border-color:rgba(255,255,255,.12)!important}
+.sheet>div{border-radius:26px 26px 0 0}
+html:not(.lt) .tgx,html:not(.lt) .top .ib{background:rgba(255,255,255,.09);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html:not(.lt) .dqh2 .ib,html body #app .dqh .ib{background:none}
+/* 3D-иконки и значки */
+.dic,.dqi{background-image:linear-gradient(155deg,rgba(255,255,255,.42),rgba(255,255,255,0) 55%),linear-gradient(0deg,rgba(0,0,0,.28),rgba(0,0,0,0) 55%)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.3),0 5px 12px rgba(0,0,0,.45)!important;border-radius:30%!important}
+.dic svg,.dqi svg{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.45))}
+.tabs.dq4 button svg,.tabs.dq4 .tav{filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.dqfab,.tgfab,.dqfab{background-image:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),linear-gradient(0deg,rgba(0,0,0,.3),rgba(0,0,0,0) 55%)!important;box-shadow:inset 0 2px 2px rgba(255,255,255,.6),inset 0 -5px 10px rgba(0,0,0,.35),0 12px 24px rgba(0,0,0,.5)!important}
+.dqfab svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.av{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.35)}
+/* 3D-подарки: мягкие, объёмные, с бликом и лёгким покачиванием */
+.gfe,.gfce,.gfem,.gfae{display:inline-block;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4)) drop-shadow(0 -1px 0 rgba(255,255,255,.4)) saturate(1.25) contrast(1.06);text-shadow:0 2px 0 rgba(255,255,255,.4),0 10px 20px rgba(0,0,0,.35);transform-style:preserve-3d;animation:dq3d 3.8s ease-in-out infinite}
+@keyframes dq3d{0%,100%{transform:translateY(0) rotateY(-12deg) rotateX(4deg) scale(1)}50%{transform:translateY(-5px) rotateY(12deg) rotateX(-4deg) scale(1.05)}}
+.gfk,.gfpk,.gfc,.gfbig,.gfal .gfae{position:relative;overflow:hidden;border-radius:24px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -14px 26px rgba(0,0,0,.28),0 12px 26px rgba(0,0,0,.4)}
+.gfk::before,.gfpk::before,.gfc::before,.gfbig::before{content:"";position:absolute;left:-25%;top:-35%;width:150%;height:75%;background:radial-gradient(ellipse at 32% 30%,rgba(255,255,255,.38),rgba(255,255,255,0) 66%);pointer-events:none;z-index:0}
+.gfk>.gfe,.gfk>.gfp,.gfpk>.gfem,.gfc>.gfce,.gfc>.gfct,.gfbig>.gfem{position:relative;z-index:1}
+.gfk:active,.gfpk:active{transform:scale(.96) rotateX(6deg);transition:transform .12s}
+.gfgrid,.gfpg{perspective:700px}
+@media (prefers-reduced-motion:reduce){.gfe,.gfce,.gfem,.gfae{animation:none}}
 </style>
 <script id="dqc-js">
 (function(){
@@ -6526,12 +6593,77 @@ html body #app .tabs.dq4 button svg,html body #app .tabs.dq4 .tav{width:23px!imp
   var t=A.querySelector('.top .t');if(t)t.textContent='Настройки';
  }
 
+
+ /* ---- Настройки как у Telegram ---- */
+ function Sw(p){return '<svg viewBox="0 0 24 24">'+p+'</svg>'}
+ function notifOpen(){
+  settingsPage();var w=D.body.lastElementChild;
+  try{var r=w.querySelector('#s_nf');if(r){r.click();w.remove()}}catch(e){}
+ }
+ function settings(){
+  var ph=(typeof myPh!=='undefined'&&myPh)?myPh+' \u2022 ':'';
+  var R=function(bg,p,t,s,id,red){return '<div class="dqr'+(red?' red':'')+'" data-a="'+id+'"><span class="dqi" style="background:'+bg+'">'+Sw(p)+'</span><div><b>'+t+'</b>'+(s?'<i>'+s+'</i>':'')+'</div></div>'};
+  var gl=function(a){return '<div class="dqk">'+a+'</div>'};
+  var ico={
+   acc:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>',
+   chat:'<path d="M5 5h14v10H10l-5 4z"/>',
+   key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3"/>',
+   bell:'<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0"/>',
+   data:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5"/>',
+   fold:'<path d="M3 7h6l2 2h10v10H3z"/>',
+   dev:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/>',
+   bat:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2"/>',
+   lang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+   pal:'<path d="M12 3a9 9 0 100 18c1.4 0 2-1 1.5-2s0-2.2 1.3-2.2H17a4 4 0 004-4c0-5-4-9.8-9-9.8z"/>',
+   link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',
+   plus:'<path d="M12 5v14M5 12h14"/>',
+   out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+   gift:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18v3H3zM12 9v11M12 9S9 8 9 6.5 12 5 12 9zM12 9s3-1 3-2.5S12 5 12 9z"/>'
+  };
+  A.innerHTML='<div class="main dqs">'
+   +'<div class="dqsh"><button class="dqq" id="dqqr">'+Sw('<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2"/>')+'</button>'
+   +'<div class="dqpl"><button id="dqsr">'+Sw('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')+'</button><button id="dqdt">'+Sw('<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>')+'</button></div>'
+   +'<div class="dqav">'+av(me.name,uid,152)+'<button class="dqcam" id="dqcm">'+Sw('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')+'</button></div>'
+   +'<div class="dqnm"><span>'+esc(me.name)+'</span>'+(window.pbd?pbd(uid):'')+'</div>'
+   +'<div class="dqph">'+esc(ph)+'@'+esc(me.username||'')+'</div></div>'
+   +gl('<div class="dqh">Аккаунты</div><div class="dqr" data-a="cur">'+av(me.name,uid,50)+'<div><b>'+esc(me.name)+'</b></div><span class="dqch">\u203A</span></div>'+R('#2fb85a',ico.plus,'Добавить аккаунт','', 'add'))
+   +gl(R('#2f9be8',ico.acc,'Аккаунт','Номер, имя пользователя, «О себе»','a1')
+     +R('#f2a03a',ico.chat,'Настройки чатов','Обои, ночной режим, анимации','a2')
+     +R('#43b94f',ico.key,'Конфиденциальность','Время захода, устройства, ключи доступа','a3')
+     +R('#ee4f5a',ico.bell,'Уведомления','Звуки, звонки, счётчик сообщений','a4')
+     +R('#4b72ee',ico.data,'Данные и память','Настройки загрузки медиафайлов','a5')
+     +R('#2a9df4',ico.fold,'Папки с чатами','Сортировка чатов по папкам','a6')
+     +R('#25b8c8',ico.dev,'Устройства','Управление активными сеансами','a7')
+     +R('#f08a3a',ico.bat,'Энергосбережение','Экономия энергии при низком заряде','a8')
+     +R('#a05ee8',ico.lang,'Язык','Русский','a9'))
+   +gl(R('#8a63ff',ico.star,'Danret Premium','','p1')+R('#f2a03a',ico.pal,'Оформление','','p2')+R('#ee4f5a',ico.link,'Пригласить друзей','','p3'))
+   +gl('<div class="dqh">Помощь</div>'+R('#f2a03a',ico.info,'О приложении','','h1'))
+   +gl(R('#ee4f5a',ico.out,'Выйти из аккаунта','','out',1))
+   +'<div class="dqft">Danret \u00B7 версия '+(typeof APP_NAME!=='undefined'?APP_NAME:'')+'</div></div>';
+  tabbar();A.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;ar=false;main()}});
+  var act={
+   a1:function(){myProfile()},a2:function(){chatSet()},a3:function(){privPage()},a4:notifOpen,a5:function(){dataSet()},
+   a6:function(){foldersSheet()},a7:function(){devices()},a8:function(){powSet()},a9:function(){toast('Пока доступен только русский')},
+   p1:function(){premPage()},p2:function(){design()},
+   p3:function(){var l=location.origin+location.pathname+(me.username?'#u/'+me.username:'');copy(l);toast('Ссылка скопирована')},
+   h1:function(){pgs(hp('О приложении')+'<div class="sub" style="line-height:1.7;padding:14px">Danret \u00B7 версия '+(typeof APP_NAME!=='undefined'?APP_NAME:'')+'<br>Мессенджер на Firebase.</div>')},
+   add:function(){addAcc()},cur:function(){tab='prof';main()},
+   out:function(){ask('Выйти из аккаунта?',function(){fbAuth.signOut()},'Выйти')}
+  };
+  A.querySelectorAll('[data-a]').forEach(function(r){r.onclick=function(){var f=act[r.dataset.a];if(f)try{f()}catch(e){console.error(e)}}});
+  $('#dqqr').onclick=act.p3;
+  $('#dqsr').onclick=function(){openSearch()};
+  $('#dqdt').onclick=function(){drawer()};
+  $('#dqcm').onclick=function(){pickImg(function(id){setU({ph:id})})};
+ }
  var _m=main;
  main=function(){
   var t=tab;
-  if(t==='contacts'||t==='prof'){
+  if(t==='contacts'||t==='prof'||t==='set'){
    if(!me)return _m.apply(this,arguments);
-   try{(t==='contacts'?contacts:prof)()}catch(e){console.error(e)}
+   try{(t==='contacts'?contacts:t==='set'?settings:prof)()}catch(e){console.error(e)}
    return;
   }
   var r=_m.apply(this,arguments);
