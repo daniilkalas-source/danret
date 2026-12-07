@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.13.1';
+const APP_NAME='0.14.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -3508,7 +3508,7 @@ function adminPage(){
  q('#ga').onclick=function(){var id=find();if(!id)return msg('Пользователь не найден');var n=num('#gb',100);run(id,{bolts:firebase.firestore.FieldValue.increment(n)},'Начислено молний: '+n)};
  q('#gs').onclick=function(){var id=find();if(!id)return msg('Пользователь не найден');var n=num('#gb',100);if((users[id].bolts||0)<n)return msg('У пользователя только '+(users[id].bolts||0)+' молний');run(id,{bolts:firebase.firestore.FieldValue.increment(-n)},'Списано молний: '+n)};
 }
-function boltsPage(){
+function boltsPage(){if(window.dnBoltsPage)return window.dnBoltsPage();
  var bal=(typeof me!=='undefined'&&me&&me.bolts)||0;
  var ill='<svg viewBox="0 0 160 160" width="150" height="150"><defs><linearGradient id="bg9" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff7a18"/></linearGradient><radialGradient id="gl9"><stop offset="0" stop-color="#ffb020" stop-opacity=".45"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient></defs><circle cx="80" cy="80" r="76" fill="url(#gl9)"/><circle cx="80" cy="80" r="52" fill="rgba(255,176,32,.12)" stroke="rgba(255,176,32,.38)" stroke-width="2"/><path d="M90 28L52 88h26l-8 44 40-62H84z" fill="url(#bg9)"/><path d="M30 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd54a"/><path d="M128 100l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffb020"/><circle cx="132" cy="44" r="3" fill="#ffd54a"/><circle cx="26" cy="112" r="2.5" fill="#ffb020"/></svg>';
  var w=pgs(hp('Мои молнии')+'<div class="blt9">'+ill+'<div class="bn9">'+bal+'</div><div class="bl9">молний на балансе</div><div class="bd9">Молнии — внутренняя валюта Danret. Ими можно оплачивать подарки и дополнительные функции.</div></div>');
@@ -3744,7 +3744,7 @@ function giftShop(oid,c){
    busy=true;const cmt=m.querySelector('#gfc').value.trim(),ts=Date.now(),gd=ts.toString(36)+rid(),no=g.c?Math.floor(1000+Math.random()*998000):0;
    o.remove();inf=null;sub=null;openChat(c.id);gfFly(g);
    try{
-    await setU({bolts:firebase.firestore.FieldValue.increment(-g.p)});
+    window.__bR={d:-1,ts:Date.now(),t:'Подарок «'+g.n+'»',w:oid,k:'g'};await setU({bolts:firebase.firestore.FieldValue.increment(-g.p)});
     try{await db.collection('gifts').doc(gd).set({from:uid,to:oid,gid:g.id,price:g.p,no,cmt,ts,chat:c.id})}catch(e){}
     await postTo(c.id,{kind:'gift',gid:g.id,price:g.p,to:oid,no,gd,text:cmt},'🎁 Подарок: '+g.n);
    }catch(e){toast('Не удалось отправить подарок')}
@@ -3770,7 +3770,7 @@ async function giftView(m){
  gfMount(w,g,1);
  if(!mine||st.conv)return;
  w.querySelector('#gh').onclick=async()=>{try{await db.collection('gifts').doc(m.gd).update({hide:!st.hide});toast(st.hide?'Подарок снова в профиле':'Подарок скрыт из профиля');w.remove()}catch(e){toast('Не удалось')}};
- w.querySelector('#gx2').onclick=()=>{w.remove();ask('Обменять подарок на '+gfBack(p)+' молний? Он исчезнет из профиля.',async()=>{try{await db.collection('gifts').doc(m.gd).update({conv:true,hide:true});await setU({bolts:firebase.firestore.FieldValue.increment(gfBack(p))});toast('Получено молний: '+gfBack(p))}catch(e){toast('Не удалось обменять')}},'Обменять')}}
+ w.querySelector('#gx2').onclick=()=>{w.remove();ask('Обменять подарок на '+gfBack(p)+' молний? Он исчезнет из профиля.',async()=>{try{await db.collection('gifts').doc(m.gd).update({conv:true,hide:true});window.__bR={d:1,ts:Date.now(),t:'Обмен подарка на молнии'};await setU({bolts:firebase.firestore.FieldValue.increment(gfBack(p))});toast('Получено молний: '+gfBack(p))}catch(e){toast('Не удалось обменять')}},'Обменять')}}
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gv]');if(!b)return;e.stopPropagation();const m=(typeof msgs!=='undefined'?msgs:[]).find(x=>x.id===b.dataset.gv);if(m)giftView(m)},true);
 
@@ -5133,7 +5133,7 @@ function gfAucOpen(a,back){
     if(c.status!=='live'||c.end<=Date.now())throw 'Аукцион завершён';if(c.seller===uid)throw 'Нельзя ставить на свой лот';
     var mn=c.bid?c.bid+c.step:c.start;if(!(amt>=mn))throw 'Минимальная ставка: '+mn;
     var rf=c.bidder===uid?c.bid:0;if((((s2.data()||{}).bolts)||0)+rf<amt)throw 'Не хватает молний';
-    tx.update(r2,{bolts:F.increment(-(amt-rf))});
+    window.__bR={d:-1,ts:Date.now(),t:'Ставка на аукционе'};tx.update(r2,{bolts:F.increment(-(amt-rf))});
     if(c.bidder&&c.bidder!==uid)tx.update(db.collection('users').doc(c.bidder),{bolts:F.increment(c.bid)});
     var up={bid:amt,bidder:uid,nb:F.increment(1)};if(c.end-Date.now()<60000)up.end=Date.now()+60000;tx.update(r1,up)});
    w.remove();toast('Ставка принята');back&&back()}
@@ -6177,6 +6177,109 @@ D.addEventListener('pointerdown',function(e){
  var t=e.target&&e.target.closest&&e.target.closest('.tabs .tb button,#sd');
  if(t){try{navigator.vibrate&&navigator.vibrate(7)}catch(er){}}
 },{passive:true});
+})();
+</script>
+<style id="dn-bolts-css">
+.bx9{padding-bottom:36px}
+.bxh{text-align:center;padding:4px 10px 14px}.bxh svg{display:block;margin:0 auto}
+.bxh h2{margin:4px 0 4px;font-size:22px}.bxh p{color:var(--mu);font-size:14px;margin:0 auto;max-width:300px;line-height:1.4}
+.bxc{background:var(--sf);border-radius:20px;padding:18px 14px 16px;text-align:center}
+.bxb{display:flex;align-items:center;justify-content:center;gap:8px;font-size:38px;font-weight:800;line-height:1.1}
+.bxb i{font-style:normal;font-size:30px}
+.bxl{color:var(--mu);font-size:14px;margin-top:2px}
+.bxr{display:flex;gap:10px;margin-top:14px}
+.bxbtn{flex:1;border:0;border-radius:24px;padding:12px;font-size:15px;font-weight:700;color:#fff;background:var(--ac);transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.bxbtn:active{transform:scale(.95)}
+.bxt{display:flex;background:var(--sf);border-radius:22px;padding:4px;margin:16px 0 12px;gap:2px}
+.bxt button{flex:1;border:0;background:none;color:var(--mu);padding:10px 4px;border-radius:18px;font-size:14px;font-weight:600;transition:background-color .2s,color .2s}
+.bxt button.on{background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac)}
+.bxlst{background:var(--sf);border-radius:20px;overflow:hidden}
+.bxi{display:flex;align-items:center;gap:12px;padding:12px 14px;animation:mxRow .32s cubic-bezier(.2,.9,.25,1.05) both;animation-delay:calc(var(--i,0)*35ms)}
+.bxi+.bxi{border-top:1px solid var(--ln)}
+.bxa{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.bxm{flex:1;min-width:0}.bxm b{display:block;font-size:16px;font-weight:600}
+.bxm span{display:block;color:var(--mu);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bxv{font-weight:700;font-size:16px;white-space:nowrap}.bxv.p{color:#35c759}.bxv.m{color:#ff6259}
+.bxe{padding:30px 18px;text-align:center;color:var(--mu);font-size:14px;line-height:1.45}
+.bxg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.bxs{background:var(--sf);border-radius:18px;padding:14px}.bxs b{display:block;font-size:26px;font-weight:800}.bxs span{display:block;color:var(--mu);font-size:13px;margin-top:3px;line-height:1.3}
+.bxs.w{grid-column:1/-1}
+.bxbars{display:flex;align-items:flex-end;gap:8px;height:90px;margin-top:12px}
+.bxbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;color:var(--mu);font-size:11px}
+.bxbars u{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--ac);min-height:3px;text-decoration:none;opacity:.9}
+</style>
+<script id="dn-bolts">
+(function(){
+var W=window;
+function K(){return 'dn_bl_'+(typeof uid!=='undefined'&&uid?uid:'')}
+function rd(){try{var a=JSON.parse(localStorage.getItem(K())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function wr(a){try{localStorage.setItem(K(),JSON.stringify(a.slice(0,120)))}catch(e){}}
+function bal(){return (typeof me!=='undefined'&&me&&me.bolts)||0}
+/* журнал: сравниваем баланс с последним записанным и записываем разницу */
+function watch(){
+ try{
+  if(typeof me==='undefined'||!me||typeof uid==='undefined'||!uid)return;
+  var L=rd(),c=bal();
+  if(!L.length){wr([{b:c,n:0,ts:Date.now(),base:1}]);return}
+  if(c===L[0].b)return;
+  var d=c-L[0].b,r=W.__bR&&Date.now()-W.__bR.ts<25000&&((W.__bR.d>0)===(d>0))?W.__bR:null;
+  if(r)W.__bR=null;
+  L.unshift({b:c,n:d,ts:Date.now(),t:r?r.t:(d>0?'Зачисление молний':'Списание молний'),w:r&&r.w||'',k:r&&r.k||''});
+  wr(L)
+ }catch(e){}
+}
+setInterval(watch,2000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)watch()});
+setTimeout(watch,1500);
+/* прошлые подарки (до начала журнала) берём из уже существующей коллекции gifts */
+var past=null;
+function loadPast(cb){
+ if(past)return cb();
+ try{
+  if(typeof db==='undefined'||typeof uid==='undefined'){past=[];return cb()}
+  db.collection('gifts').where('from','==',uid).get().then(function(s){
+   past=[];s.forEach(function(d){var g=d.data()||{},t=g.ts;t=typeof t==='number'?t:(t&&t.toMillis?t.toMillis():0);
+    var nm='Подарок';try{if(typeof GF!=='undefined'&&GF[g.gid])nm=GF[g.gid].n||nm}catch(e){}
+    if(g.price&&t)past.push({n:-g.price,ts:t,t:'Подарок «'+nm+'»',w:g.to||'',k:'g'})});
+   cb()
+  }).catch(function(){past=[];cb()})
+ }catch(e){past=[];cb()}
+}
+function all(){
+ var L=rd(),base=L.filter(function(e){return e.base})[0],bt=base?base.ts:Date.now();
+ var a=L.filter(function(e){return !e.base&&e.n});
+ (past||[]).forEach(function(e){if(e.ts<bt)a.push(e)});
+ a.sort(function(x,y){return y.ts-x.ts});return a
+}
+function esc(s){try{return E(s)}catch(e){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}}
+function who(e){try{var u=e.w&&users[e.w];return u?(u.name||''):''}catch(x){return''}}
+function fd(ts){return new Date(ts).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace(' г.','')}
+function ico(e){return e.k==='g'||/Подарок/.test(e.t||'')?['🎁','linear-gradient(135deg,#ff7aa8,#ff5e62)']:/Ставка|аукцион/i.test(e.t||'')?['🔨','linear-gradient(135deg,#8a63ff,#5b8def)']:e.n>0?['⚡','linear-gradient(135deg,#34d57b,#17a85a)']:['⚡','linear-gradient(135deg,#ffb020,#ff7a18)']}
+function row(e,i){var ic=ico(e),p=e.n>0,s=who(e);
+ return '<div class="bxi" style="--i:'+Math.min(i,10)+'"><div class="bxa" style="background:'+ic[1]+'">'+ic[0]+'</div><div class="bxm"><b>'+esc(e.t||'Операция')+'</b><span>'+(s?esc(s)+' · ':'')+fd(e.ts)+'</span></div><div class="bxv '+(p?'p':'m')+'">'+(p?'+':'−')+Math.abs(e.n)+' ⚡</div></div>'}
+var ill='<svg viewBox="0 0 160 160" width="112" height="112"><defs><linearGradient id="bxg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff7a18"/></linearGradient><radialGradient id="bxg2"><stop offset="0" stop-color="#ffb020" stop-opacity=".45"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient></defs><circle cx="80" cy="80" r="76" fill="url(#bxg2)"/><circle cx="80" cy="80" r="52" fill="rgba(255,176,32,.12)" stroke="rgba(255,176,32,.38)" stroke-width="2"/><path d="M90 28L52 88h26l-8 44 40-62H84z" fill="url(#bxg1)"/><path d="M30 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd54a"/><path d="M128 100l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffb020"/></svg>';
+function stats(){
+ var a=all(),sp=0,ea=0,gifts=0,people={};
+ a.forEach(function(e){if(e.n<0){sp-=e.n;if(e.k==='g'||/Подарок/.test(e.t||'')){gifts++;if(e.w)people[e.w]=1}}else ea+=e.n});
+ var days=[],now=new Date();now.setHours(0,0,0,0);
+ for(var i=6;i>=0;i--){var d0=now.getTime()-i*864e5,d1=d0+864e5,v=0;a.forEach(function(e){if(e.n<0&&e.ts>=d0&&e.ts<d1)v-=e.n});days.push([new Date(d0).toLocaleDateString('ru-RU',{weekday:'short'}),v])}
+ var mx=Math.max.apply(null,days.map(function(x){return x[1]}).concat([1]));
+ var w=pgs(hp('Статистика')+'<div class="bx9"><div class="bxg"><div class="bxs"><b>'+sp+'</b><span>молний потрачено</span></div><div class="bxs"><b>'+ea+'</b><span>молний зачислено</span></div><div class="bxs"><b>'+gifts+'</b><span>подарков отправлено</span></div><div class="bxs"><b>'+Object.keys(people).length+'</b><span>людей получили ваши подарки</span></div><div class="bxs w"><span>Траты за 7 дней</span><div class="bxbars">'+days.map(function(x){return '<div><u style="height:'+Math.round(x[1]/mx*62)+'px"></u>'+x[0]+'</div>'}).join('')+'</div></div></div></div>');
+ return w
+}
+W.dnBoltsPage=function(){
+ watch();
+ var w=pgs(hp('Мои молнии')+'<div class="bx9"><div class="bxh">'+ill+'<h2>Молнии Danret</h2><p>Молнии нужны для оплаты подарков и дополнительных функций.</p></div><div class="bxc"><div class="bxb"><i>⚡</i>'+bal()+'</div><div class="bxl">Ваш баланс</div><div class="bxr"><button class="bxbtn" id="bxp">＋ Пополнить</button><button class="bxbtn" id="bxs">▮ Статистика</button></div></div><div class="bxt" id="bxt"><button class="on" data-t="all">Все операции</button><button data-t="in">Зачисления</button><button data-t="out">Списания</button></div><div class="bxlst" id="bxl"></div></div>');
+ var tab='all',box=w.querySelector('#bxl');
+ function draw(){
+  var a=all().filter(function(e){return tab==='all'||(tab==='in'?e.n>0:e.n<0)});
+  box.innerHTML=a.length?a.map(row).join(''):'<div class="bxe">'+(tab==='in'?'Зачислений пока нет':tab==='out'?'Трат пока нет':'Операций пока нет')+'.<br>Здесь появятся пополнения и траты молний.</div>'
+ }
+ w.querySelector('#bxt').onclick=function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});draw()};
+ w.querySelector('#bxp').onclick=function(){try{toast('Пополнение пока не подключено')}catch(e){}};
+ w.querySelector('#bxs').onclick=stats;
+ draw();loadPast(draw)
+};
 })();
 </script>
 </body></html>
