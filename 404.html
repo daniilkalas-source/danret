@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.17.0';
+const APP_NAME='0.17.1';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -6675,6 +6675,35 @@ html:not(.lt) .dqh2 .ib,html body #app .dqh .ib{background:none}
  };
 })();
 </script>
+<script>
+/* iOS 26: класс ios только на iPhone/iPad */
+(function(){try{var u=navigator.userAgent||'',i=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);if(i)document.documentElement.classList.add('ios')}catch(e){}})();
+</script>
+<style id="dnbar">
+/* ===== 0.17.1: маленькая закруглённая нижняя панель для всех ===== */
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;width:auto!important;max-width:calc(100% - 28px)!important;border-radius:30px!important;padding:4px!important;background:var(--mxbar)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 8px 24px rgba(0,0,0,.4)!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tp{display:none!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb{width:auto!important;gap:2px}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button{flex:0 0 auto!important;min-width:66px;padding:6px 10px!important;border-radius:24px!important;font-size:10.5px!important;gap:2px!important;white-space:nowrap}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button svg{width:22px!important;height:22px!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button .tav{width:22px!important;height:22px!important;border-radius:50%;font-size:11px}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button.on{background:color-mix(in srgb,var(--ac) 24%,transparent)!important}
+html:not(#_):not(#__) .main{padding-bottom:96px!important}
+/* ===== iOS 26: Liquid Glass (только iPhone/iPad) ===== */
+html.ios:not(#_):not(#__){--glb:rgba(120,120,135,.22);--glr:rgba(255,255,255,.22)}
+html.ios:not(#_):not(#__) #app:not(:has(.sbn)) .tabs,html.ios:not(#_):not(#__) .dqf,html.ios:not(#_):not(#__) .dqfab,html.ios:not(#_):not(#__) .srch,html.ios:not(#_):not(#__) .seg,html.ios:not(#_):not(#__) .acts button,html.ios:not(#_):not(#__) .cmp{
+ background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.1))!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.08);backdrop-filter:blur(22px) saturate(1.9) brightness(1.08);
+ border:1px solid var(--glr)!important;
+ box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(255,255,255,.12),inset 0 0 14px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.35)!important}
+html.ios:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.1))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 2px 8px rgba(0,0,0,.25)!important}
+html.ios:not(#_):not(#__) .dqfab{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 80%,#fff),color-mix(in srgb,var(--ac) 55%,transparent))!important}
+html.ios:not(#_):not(#__) .top,html.ios:not(#_):not(#__) .sheet>.top{-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);background:rgba(20,20,26,.45)!important;border-bottom:1px solid rgba(255,255,255,.08)}
+html.ios:not(#_):not(#__) .sheet,html.ios:not(#_):not(#__) .modal,html.ios:not(#_):not(#__) .mc{-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
+html.ios:not(#_):not(#__) .grp{background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.12);border-radius:24px!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 8px 24px rgba(0,0,0,.25)!important}
+html.ios:not(#_):not(#__) .msgs .b:not(.gft):not(.cv):not(.me){background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.07))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 1px rgba(255,255,255,.3)!important}
+html.ios:not(#_):not(#__) .msgs .b.me:not(.gft):not(.cv){background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 92%,#fff),var(--ac))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.4)!important}
+</style>
 <style id="dn3d">
 /* ===== Danret 0.17.0: 3D-вид ===== */
 img.e3{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
