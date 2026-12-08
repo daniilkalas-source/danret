@@ -921,7 +921,7 @@ let rs={step:0,p:'',n:'',u:'',pw:'',em:'',cd:'',code:'',codeEm:'',sent:0,tries:0
 /* ===== ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ: баннер «Доступна версия X» + кнопка «Установить обновление» ===== */
 /* КАК ВЫПУСКАТЬ ОБНОВЛЕНИЕ: 1) поставь новый номер в APP_NAME (например 0.10.2), 2) собери новый APK,
    3) залей APK в репозиторий как danret.apk, 4) в version.json поставь такой же name. */
-const APP_NAME='0.17.1';
+const APP_NAME='0.18.0';
 const verGt=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
 (function(){
  const isApp=location.hostname==='appassets.androidplatform.net'||document.documentElement.classList.contains('dnwv'),test=/[?&]updtest=1/.test(location.search);
@@ -3708,15 +3708,31 @@ const GIFTS_R=[
 ['g6','💐','Букет',50],['g7','🚀','Ракета',50],['g8','🏆','Кубок',100],['g9','💍','Кольцо',100],['g10','💎','Алмаз',100],
 ['g11','🍾','Шампанское',50],['g12','🌷','Тюльпан',25],['g13','🍫','Шоколад',15],['g14','☕','Кофе',15],['g15','🎈','Шарик',15],
 ['g16','🍀','Клевер',25],['g17','🐰','Зайчик',25],['g18','🎸','Гитара',50],['g19','🎮','Геймпад',50],['g20','🧁','Капкейк',25],
-['g21','🍓','Клубника',15],['g22','🦄','Единорог',50],['g23','🔥','Огонь',25],['g24','👑','Корона',100],['g25','🌸','Сакура',25]
-].map(a=>({id:a[0],e:a[1],n:a[2],p:a[3],c:0}));
+['g21','🍓','Клубника',15],['g22','🦄','Единорог',50],['g23','🔥','Огонь',25],['g24','👑','Корона',100],['g25','🌸','Сакура',25],
+['n1','🎄','Ёлка',25],['n2','⛄','Снеговик',25],['n3','🎅','Дед Мороз',50],['n4','❄️','Снежинка',15],['n5','🎆','Салют',50]
+].map(a=>({id:a[0],e:a[1],n:a[2],p:a[3],c:0,ny:/^n\d/.test(a[0])}));
 const GIFTS_C=[
 ['c1','🍦','Мороженое',428,'#7b5cff','#3a2a8c'],['c2','🪔','Фонарь',428,'#ff9a3c','#8a3a12'],['c3','🍭','Леденец',428,'#ff5fa2','#7a1f55'],
 ['c4','🦩','Фламинго',428,'#ff7eb3','#8c2f6a'],['c5','🎒','Рюкзак',428,'#4a8cff','#1b2f7a'],['c6','🍜','Лапша',428,'#ffb340','#8a4a10'],
 ['c7','🎭','Маска',746,'#9b6bff','#2e1a6e'],['c8','🛸','НЛО',746,'#2fd5c4','#0f4f5c'],['c9','🌙','Полумесяц',746,'#6a7cff','#1f2370'],
 ['c10','🦚','Павлин',746,'#27c98f','#0d5a4a'],['c11','🍀','Золотой клевер',999,'#ffd34d','#8a5a00'],['c12','🦁','Лев',999,'#ffa12e','#7a3a00'],
-['c13','🐉','Дракон',999,'#ff5a5a','#6e0f2a'],['c14','🏰','Замок',1500,'#7ec8ff','#274a9c'],['c15','💠','Кристалл',2500,'#59f0ff','#5a2bd6']
-].map(a=>({id:a[0],e:a[1],n:a[2],p:a[3],c:1,g:[a[4],a[5]]}));
+['c13','🐉','Дракон',999,'#ff5a5a','#6e0f2a'],['c14','🏰','Замок',1500,'#7ec8ff','#274a9c'],['c15','💠','Кристалл',2500,'#59f0ff','#5a2bd6'],
+['cn1','🧦','Носок',350,'#ff5a5f','#7a1020'],
+['cn2','🍊','Мандарин',350,'#ffa63d','#8a3a00'],
+['cn3','🧣','Шарф',350,'#e8445a','#5a1030'],
+['cn4','🧤','Варежки',350,'#4aa8ff','#12306e'],
+['cn5','🍪','Пряник',350,'#d9904a','#5a3014'],
+['cn6','🔔','Бубенец',399,'#ffd34d','#7a5a00'],
+['cn7','🦌','Олень',399,'#b07a4a','#2a3a6e'],
+['cn8','⛸️','Коньки',399,'#7ee0ff','#1a4a8a'],
+['cn9','🛷','Санки',399,'#ff7a5a','#6a1a2a'],
+['cn10','🕯️','Свеча',399,'#ffb347','#5a2a10'],
+['cn11','👸','Снегурочка',550,'#8fd3ff','#2a2f8a'],
+['cn12','🐐','Символ 2027',550,'#c9a0ff','#3a1a7a'],
+['cn13','🥂','Бокалы',550,'#ffe27a','#7a4a00'],
+['cn14','🌟','Звезда',550,'#fff07a','#3a2a8a'],
+['cn15','🌠','Желание',550,'#6ae0ff','#4a1f9a']
+].map(a=>({id:a[0],e:a[1],n:a[2],p:a[3],c:1,g:[a[4],a[5]],ny:/^cn/.test(a[0])}));
 const GF={};GIFTS_R.concat(GIFTS_C).forEach(g=>GF[g.id]=g);
 const gfBack=p=>Math.floor(p*0.87);
 const gfBg=g=>g.c?'background:radial-gradient(circle at 50% 35%,'+g.g[0]+'cc,'+g.g[1]+')':'';
@@ -3724,12 +3740,12 @@ const gfDate=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'lon
 
 function giftShop(oid,c){
  if((me.blk||[]).includes(oid))return toast('Вы заблокировали этого пользователя');
- const o=document.createElement('div');o.className='gfs';let tab='all',busy=false;
- const card=g=>'<div class="gfk'+(g.c?' col':'')+'" data-g="'+g.id+'" style="'+gfBg(g)+'">'+(g.c?'<i class="gfr">лимит</i>':'')+'<div class="gfe">'+g.e+'</div><div class="gfp">⚡ '+g.p+(g.c?'+':'')+'</div></div>';
- const draw=()=>{const bal=(me&&me.bolts)||0,L=tab==='all'?GIFTS_R.concat(GIFTS_C):GIFTS_C;
+ const o=document.createElement('div');o.className='gfs';let tab=window.dnNY?'ny':'all',busy=false;
+ const card=g=>'<div class="gfk'+(g.c?' col':'')+'" data-g="'+g.id+'" style="'+gfBg(g)+'">'+(g.c?'<i class="gfr">'+(g.ny?'NFT':'лимит')+'</i>':'')+'<div class="gfe">'+g.e+'</div><div class="gfp">⚡ '+g.p+(g.c?'+':'')+'</div></div>';
+ const draw=()=>{const bal=(me&&me.bolts)||0,L=tab==='ny'?GIFTS_R.filter(g=>g.ny).concat(GIFTS_C.filter(g=>g.ny)):tab==='all'?GIFTS_R.concat(GIFTS_C):GIFTS_C;
   o.innerHTML='<div class="gfh"><button class="gfx" id="gx">✕</button><div class="gft0">Отправить подарок</div><div class="gfb">Баланс<b>⚡ '+bal+'</b></div></div>'+
-  '<div class="gfsub">'+(tab==='all'?'Дарите подарки, которые можно хранить в профиле или обменять на молнии.':'Коллекционные подарки — уникальные цифровые предметы, которые можно обменять.')+'</div>'+
-  '<div class="gftb"><button data-t="all" class="'+(tab==='all'?'on':'')+'">Все</button><button data-t="col" class="'+(tab==='col'?'on':'')+'">Коллекционные</button></div>'+
+  '<div class="gfsub">'+(tab==='ny'?'Новогодние подарки: 5 обычных и 15 NFT-коллекционных. Успейте до 15 января!':tab==='all'?'Дарите подарки, которые можно хранить в профиле или обменять на молнии.':'Коллекционные подарки — уникальные цифровые предметы, которые можно обменять.')+'</div>'+
+  '<div class="gftb"><button data-t="all" class="'+(tab==='all'?'on':'')+'">Все</button>'+(window.dnNY?'<button data-t="ny" class="'+(tab==='ny'?'on':'')+'">🎄 Новый год</button>':'')+'<button data-t="col" class="'+(tab==='col'?'on':'')+'">Коллекционные</button></div>'+
   '<div class="gfgrid">'+L.map(card).join('')+'</div>';
   o.querySelector('#gx').onclick=()=>o.remove();
   o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
@@ -4951,7 +4967,7 @@ setInterval(function(){
 /* ===== 2. АНИМИРОВАННЫЕ ПОДАРКИ ===== */
 var GFLT={};            /* id подарка -> ссылка на Lottie .json, например GFLT.g4='https://.../rose.json' */
 var GF3GLB={};          /* id подарка -> ссылка на 3D-модель .glb, например GF3GLB.c15='https://.../crystal.glb' */
-function gfRar(g){return g.c?(g.p>=1500?3:g.p>=999?2:g.p>=746?1:0):0}
+function gfRar(g){return g.c?(g.p>=1500?3:g.p>=999?2:g.p>=746?1:g.ny?(g.p>=550?2:g.p>=399?1:0):0):0}
 function gfCol(g){return g.g?g.g:['#ffc83d','#b8761a']}
 function gfLite(){return document.documentElement.classList.contains('apf')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function gfStage(g){var r=gfRar(g);return '<div class="gfbig gfst'+(g.c?' col':'')+(r?' r'+r:'')+'" data-gst="'+g.id+'" style="margin:6px auto 12px;'+gfBg(g)+'"><span class="gfem">'+g.e+'</span><button class="gf3b" type="button">3D</button></div>'}
@@ -6725,16 +6741,17 @@ var CDN='https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/';
 var RX=/(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)/gu;
 var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CANVAS:1,NOSCRIPT:1,IMG:1};
 function cps(e){var a=[];for(var c of e)a.push(c.codePointAt(0).toString(16));return a}
-function mk(e){
- var im=new Image(),c=cps(e),nf=c.filter(function(x){return x!=='fe0f'}),L=[nf.join('-'),c.join('-'),nf[0]],i=0;
- im.className='e3';im.alt=e;im.draggable=false;im.src=CDN+L[0]+'.webp';
- im.onerror=function(){i++;if(i<L.length)im.src=CDN+L[i]+'.webp';else{im.onerror=null;im.replaceWith(document.createTextNode(e))}};
+var APL='https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/';
+function mk(e,ap){
+ var im=new Image(),c=cps(e),nf=c.filter(function(x){return x!=='fe0f'}),L=ap?[c.join('-'),nf.join('-'),nf[0]]:[nf.join('-'),c.join('-'),nf[0]],i=0,B=ap?APL:CDN,X=ap?'.png':'.webp';
+ im.className='e3'+(ap?' ea':'');im.alt=e;im.draggable=false;im.src=B+L[0]+X;
+ im.onerror=function(){i++;if(i<L.length)im.src=B+L[i]+X;else{im.onerror=null;im.replaceWith(document.createTextNode(e))}};
  return im}
 function conv(n){
  if(n.nodeType===3){
-  var t=n.nodeValue;if(!t||t.length>2000)return;RX.lastIndex=0;if(!RX.test(t))return;RX.lastIndex=0;
+  var t=n.nodeValue,pp=n.parentNode,ap=!!(pp&&pp.closest&&pp.closest('.gfk,.gfe,.gfem,.gfbig,.gfmc,.gfpk,.gfc,.gfs,.gfal,.gft'));if(!t||t.length>2000)return;RX.lastIndex=0;if(!RX.test(t))return;RX.lastIndex=0;
   var f=document.createDocumentFragment(),last=0,m;
-  while((m=RX.exec(t))){if(/^[0-9#*]$/.test(m[0]))continue;f.appendChild(document.createTextNode(t.slice(last,m.index)));f.appendChild(mk(m[0]));last=m.index+m[0].length}
+  while((m=RX.exec(t))){if(/^[0-9#*]$/.test(m[0]))continue;f.appendChild(document.createTextNode(t.slice(last,m.index)));f.appendChild(mk(m[0],ap));last=m.index+m[0].length}
   if(!last)return;f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)
  }else if(n.nodeType===1&&!SKIP[n.tagName]&&!n.isContentEditable&&!n.classList.contains('e3')){
   for(var c=n.firstChild,nx;c;c=nx){nx=c.nextSibling;conv(c)}
@@ -6760,4 +6777,48 @@ function help(){var r=document.querySelector('.dqs [data-a="h1"]');if(!r||docume
 new MutationObserver(function(){qr();help()}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script id="dnny">
+/* Новый год + счётчик на вкладке чатов */
+(function(){var d=new Date(),m=d.getMonth(),on=(m===11||m===0);
+try{if(localStorage.dn_ny==='0'||/[?&]ny=0/.test(location.search))on=false;if(/[?&]ny=1/.test(location.search))on=true}catch(e){}
+window.dnNY=on;
+function bd(){try{var b=document.querySelector('.tabs .tb button');if(!b)return;var n=0;mine().forEach(function(c){if((me.muted||[]).includes(c.id)||(me.arch||[]).includes(c.id))return;if(unr(c)>0)n++});var e=b.querySelector('.tbd');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('b');e.className='tbd';b.appendChild(e)}e.textContent=n>99?'99+':n}catch(x){}}
+setInterval(bd,1500);
+if(!on)return;document.documentElement.classList.add('ny');
+var g=document.createElement('div');g.id='nyg';document.body.appendChild(g);
+var na=false;try{na=localStorage.dn_noanim==='1'}catch(e){}
+if(na||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
+var c=document.createElement('canvas');c.id='nys';document.body.appendChild(c);
+var x=c.getContext('2d'),W,H,dp=Math.min(devicePixelRatio||1,2),N=document.documentElement.classList.contains('apf')?20:46,F=[];
+function rs(){W=innerWidth;H=innerHeight;c.width=W*dp;c.height=H*dp;x.setTransform(dp,0,0,dp,0,0)}rs();addEventListener('resize',rs);
+for(var i=0;i<N;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.4+Math.random(),p:Math.random()*6});
+(function f(t){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';F.forEach(function(o){o.y+=o.s;o.x+=Math.sin(t/1200+o.p)*.4;if(o.y>H+5){o.y=-5;o.x=Math.random()*W}x.beginPath();x.arc(o.x,o.y,o.r,0,6.283);x.fill()})}requestAnimationFrame(f)})(0);
+})();
+</script>
+<style id="dnbar2">
+/* ===== 0.18.0: панель как в Telegram (фото 4) ===== */
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs{width:calc(100% - 28px)!important;max-width:460px!important;padding:5px!important;border-radius:34px!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb{width:100%!important;gap:0!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button{flex:1 1 0!important;min-width:0!important;position:relative;padding:7px 2px!important;border-radius:28px!important;font-size:12px!important;font-weight:600;gap:3px!important;color:var(--mxtx)!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button svg{width:26px!important;height:26px!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button .tav{width:26px!important;height:26px!important}
+html:not(#_):not(#__) #app:not(:has(.sbn)) .tabs .tb button.on{background:color-mix(in srgb,var(--ac) 22%,transparent)!important;color:var(--ac)!important}
+.tbd{position:absolute;top:1px;left:calc(50% + 2px);min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+/* ===== подарки как в Telegram: плоские карточки, эмодзи Apple ===== */
+html:not(#_):not(#__) .gfk:not(.col),html:not(#_):not(#__) .gfpk:not(.col){background:var(--sf,#1a1a1c)!important;border-radius:16px!important;box-shadow:none!important}
+html:not(#_):not(#__) .gfk:not(.col)::before,html:not(#_):not(#__) .gfpk:not(.col)::before{display:none!important}
+html:not(#_):not(#__) img.e3.ea{filter:none!important;width:1.08em;height:1.08em;vertical-align:-.15em}
+html:not(#_):not(#__) .gfk.col::before{opacity:.45}
+/* ===== Новый год ===== */
+#nys{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000}
+#nyg{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:22px;pointer-events:none;z-index:2147482990;
+ background:radial-gradient(circle at 10px 14px,#ff3b4e 4px,transparent 5px) 0 0/60px 22px repeat-x,radial-gradient(circle at 30px 16px,#2fd36b 4px,transparent 5px) 0 0/60px 22px repeat-x,radial-gradient(circle at 50px 14px,#ffd23f 4px,transparent 5px) 0 0/60px 22px repeat-x,radial-gradient(ellipse 30px 7px at 30px -2px,transparent 8px,rgba(120,120,120,.0) 9px);
+ filter:drop-shadow(0 0 4px rgba(255,220,120,.8));animation:nyt 1.6s ease-in-out infinite alternate}
+@keyframes nyt{from{opacity:.55}to{opacity:1}}
+html.ny:not(#_):not(#__):not(#___) .msgs .b.me:not(.gft):not(.cv){background:linear-gradient(135deg,#d93a3a,#a3171f)!important}
+html.ny:not(#_):not(#__):not(#___) .msgs .b:not(.me):not(.gft):not(.cv){background:rgba(24,92,58,.62)!important;color:#fff!important}
+html.ny:not(#_):not(#__):not(#___) .msgs{background-image:radial-gradient(circle at 20% 15%,rgba(255,255,255,.07) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.06) 0 3px,transparent 4px);background-size:90px 90px,130px 130px}
+html.ny:not(#_):not(#__) .dqfab{background:linear-gradient(135deg,#e0393e,#a3171f)!important}
+html.ny:not(#_):not(#__) .tabs .tb button.on{background:rgba(224,57,62,.25)!important;color:#ff6a6f!important}
+</style>
 </body></html>
